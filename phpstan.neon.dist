@@ -12,5 +12,6 @@ parameters:
 		- .phpstan/bootstrap.php
 	scanFiles:
 		- .phpstan/wp-cli.php
+		- .phpstan/polylang.php
 	excludePaths:
 		- src/Admin/views

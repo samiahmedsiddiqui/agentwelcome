@@ -27,9 +27,9 @@ Works with default WordPress permalinks and with the [Custom Permalinks](https:/
 3. The page is fetched from its own public URL as a logged-out visitor, so theme templates, ACF output and page builders are included. If that fails, the post content is used instead.
 4. The main content is selected (`main`, `[role="main"]`, `#content`, `#main`, `.site-content`, `article`, then `body`). Navigation, sidebars, forms, scripts, hidden elements and site-level headers and footers are removed. Headers and footers inside an `article`, `main` or `section` are kept. The result is converted to Markdown with a metadata header.
 
-## WPML
+## WPML and Polylang
 
-When WPML is active, each language that has its own directory or domain is served. With directories, English at the root and Arabic under `/ar/`:
+When WPML or Polylang is active, each language that has its own directory or domain is served. With directories, English at the root and Arabic under `/ar/`:
 
 | Page | Markdown URL |
 | --- | --- |
@@ -40,10 +40,12 @@ When WPML is active, each language that has its own directory or domain is serve
 * A `.md` address under a language only ever answers with that language. A page without a translation gets the 404, never the default language.
 * There is one `/llms.txt`, at the root. It has the default language first, then a part for each other language with that language's name, tagline and pages. `/ar/llms.txt` redirects to it, and `/llms-full.txt` works the same way.
 * Each page is generated with its own language active, also in the background, and its front matter `language` is the page's own.
+* With Polylang and a directory for the default language too (`/en/`), `/llms.txt` stays at the root, and a `.md` address without a language directory answers in the default language.
 * The home address is checked without the language directory, so a language page does not count as a moved site.
-* Content that WPML does not translate belongs to the default language.
+* Content that the translation plugin does not translate belongs to the default language.
 * Excluding a term also leaves out the posts in its translations. URL patterns are matched without the language directory. Page IDs and the checkbox in the editor apply to one translation each.
-* The format that adds the language as a query argument (`?lang=ar`) is not supported. Polylang is not supported.
+* The format that adds the language as a query argument (`?lang=ar`) is not supported.
+* When Polylang takes the language from the content, addresses do not show it, so `llms.txt` has no language parts. Each page's front matter still has its own language.
 
 ### Debug headers
 

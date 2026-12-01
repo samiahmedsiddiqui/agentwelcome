@@ -35,7 +35,7 @@ Filters and examples for changing what the plugin does from code.
 
 ### Translation plugins
 
-These are the points the WPML support uses. With no translation plugin they leave everything unchanged.
+These are the points the WPML and Polylang support use. With no translation plugin they leave everything unchanged.
 
 | Hook | Purpose |
 | --- | --- |
