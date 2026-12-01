@@ -14,6 +14,18 @@ Serves an llms.txt index and a clean Markdown version of every page, so AI agent
 
 AgentWelcome builds a Markdown version of each page from its rendered output, so ACF fields, Gutenberg blocks, Elementor layouts and classic editor content are all included, whatever theme you use.
 
+= Why AgentWelcome =
+
+* **Reads the finished page.** Content from your theme, custom fields and page builders reaches AI agents without extra setup. Content added by JavaScript is not included.
+* **Lets you check the result.** Compare the Markdown with the live page, see what changed or was lost, and scan every stored page for differences.
+* **Puts you in control of the output.** Choose the content area, remove elements and write elements as headings, so the Markdown follows your page hierarchy.
+* **Lets you roll out in steps.** Leave out post types, pages, URL patterns or terms, for example to start with pages and add blog posts later.
+* **Keeps private content out.** Drafts, private and password-protected content are never exposed. Pages set to noindex and pages that visitors cannot read are left out by default.
+* **Is careful with copies of your site.** It runs on production by default and pauses itself on a copied or moved site, so a copy does not serve content to AI agents.
+* **Lets you write your own llms.txt.** Use the generated list, your own text, or both.
+
+= Features =
+
 * `/llms.txt`, a Markdown index of your pages. Write your own text instead, or put it above the generated list.
 * Optional `/llms-full.txt`, the Markdown of every page in one file.
 * Optional comment lines in `robots.txt` that point to these files.
