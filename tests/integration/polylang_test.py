@@ -111,6 +111,8 @@ try:
     set_env(no_cron=True)
     wpcli("plugin", "activate", "polylang")
     php(CLEANUP)
+    # Set before it is translated, because Polylang rewrites the translations when the original changes.
+    wpcli("option", "update", "blogdescription", "Site tagline")
     errors = php(LANGUAGES)
     check("the languages are added", errors == "", errors)
     ids = jphp(SETUP)
@@ -118,7 +120,6 @@ try:
     wpcli("option", "update", "page_on_front", str(ids["home_en"]))
     wpcli("option", "update", "page_for_posts", str(ids["blog_en"]))
     wpcli("option", "update", "posts_per_page", "2")
-    wpcli("option", "update", "blogdescription", "Site tagline")
     mode(1, True)
 
     print("--- pages")
