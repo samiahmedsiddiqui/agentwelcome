@@ -49,6 +49,7 @@ use AgentWelcome\Index\OutputCache;
 use AgentWelcome\Integrations\Acf;
 use AgentWelcome\Integrations\CustomPermalinks;
 use AgentWelcome\Integrations\Elementor;
+use AgentWelcome\Integrations\Polylang;
 use AgentWelcome\Integrations\Seo;
 use AgentWelcome\Integrations\WooCommerce;
 use AgentWelcome\Integrations\Wpml;
@@ -155,6 +156,7 @@ final class Plugin {
 		$this->components = array(
 			// First, so the other components already see the languages.
 			new Wpml(),
+			new Polylang(),
 			new Schema(),
 			$pages,
 			$batch,

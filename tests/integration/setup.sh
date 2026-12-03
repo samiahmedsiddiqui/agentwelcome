@@ -25,6 +25,9 @@ wpcli rewrite structure '/%postname%/' >/dev/null
 fetch ../plugin-check.zip https://downloads.wordpress.org/plugin/plugin-check.zip
 unzip -q ../plugin-check.zip -d wp-content/plugins
 wpcli plugin activate plugin-check >/dev/null
+# Left inactive: only the Polylang suite turns it on.
+fetch ../polylang.zip https://downloads.wordpress.org/plugin/polylang.zip
+unzip -q ../polylang.zip -d wp-content/plugins
 wpcli theme activate agentwelcome-test | tail -1
 
 # The creation order matters: the test scripts rely on these post IDs (home 4, about 5, ..., book 16, polish 17, empty 18).
