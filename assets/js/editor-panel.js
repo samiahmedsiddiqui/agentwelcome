@@ -35,14 +35,19 @@
 		return el(
 			Panel,
 			{ name: 'agentwelcome-controls', title: strings.title },
-			el( wp.components.CheckboxControl, {
-				__nextHasNoMarginBottom: true,
-				label: strings.hide,
-				checked: choices.hidden,
-				onChange: function ( value ) {
-					change( 'hidden', value );
-				}
-			} ),
+			el(
+				'div',
+				// The controls have no margin of their own, so keep the two apart.
+				{ style: { marginBottom: '16px' } },
+				el( wp.components.CheckboxControl, {
+					__nextHasNoMarginBottom: true,
+					label: strings.hide,
+					checked: choices.hidden,
+					onChange: function ( value ) {
+						change( 'hidden', value );
+					}
+				} )
+			),
 			el( wp.components.TextareaControl, {
 				__nextHasNoMarginBottom: true,
 				label: strings.description,

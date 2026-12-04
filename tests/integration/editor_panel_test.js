@@ -28,7 +28,8 @@ const load = (where, attribute) => {
 
 let panel = load('editor', { hidden: false, description: 'Old' });
 let tree = panel.plugin();
-const [box, text] = tree.children;
+const [wrapper, text] = tree.children;
+const box = wrapper.children[0];
 check('it uses the panel of wp.editor', tree.type === 'panel-of-editor' && tree.props.title === 'T');
 check('the controls show the saved choices', box.props.checked === false && text.props.value === 'Old' && text.props.help === 'H');
 box.props.onChange(true);
