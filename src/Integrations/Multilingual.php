@@ -115,6 +115,8 @@ abstract class Multilingual implements Hookable {
 		add_filter( 'agentwelcome_is_eligible', array( $this, 'is_eligible' ), 10, 2 );
 		add_filter( 'agentwelcome_excluded_terms', array( $this, 'excluded_terms' ), 10, 2 );
 		add_filter( 'agentwelcome_page_count', array( $this, 'page_count' ), 5, 2 );
+		// Late, so that pages added by other filters are translated too.
+		add_filter( 'agentwelcome_list_pages', array( $this, 'list_pages' ), 20 );
 		add_filter( 'agentwelcome_front_matter_language', array( $this, 'front_matter_language' ), 10, 2 );
 		add_filter( 'agentwelcome_debug_headers', array( $this, 'debug_headers' ) );
 		add_filter( 'allowed_redirect_hosts', array( $this, 'redirect_hosts' ) );
@@ -363,6 +365,29 @@ abstract class Multilingual implements Hookable {
 		}
 
 		return $this->translation( (int) $id, 'page', $language );
+	}
+
+	/**
+	 * Replaces each list page with its translation in the active language.
+	 *
+	 * @param mixed $ids Page IDs.
+	 * @return mixed Page IDs, without the pages that have no translation.
+	 */
+	public function list_pages( mixed $ids ): mixed {
+		$language = $this->current();
+
+		if ( ! is_array( $ids ) || ! isset( $this->homes()[ $language ] ) ) {
+			return $ids;
+		}
+
+		return array_map(
+			function ( mixed $id ) use ( $language ): int {
+				$type = (string) get_post_type( (int) $id );
+
+				return $this->translates( $type ) ? $this->translation( (int) $id, $type, $language ) : (int) $id;
+			},
+			$ids
+		);
 	}
 
 	/**

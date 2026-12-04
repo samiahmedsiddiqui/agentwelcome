@@ -9,6 +9,7 @@ Filters and examples for changing what the plugin does from code.
 | `agentwelcome_is_eligible` | Exclude a post programmatically. Receives `$eligible` and the `WP_Post`. |
 | `agentwelcome_is_restricted` | Whether a page that visitors cannot read is left out. Starts as `true`. Receives the result, the `WP_Post` and a reason code: `http_401`, `http_403` or `redirect`. Return `false` to include the page on purpose. |
 | `agentwelcome_page_count` | Number of paginated views of a page, served as `page/2.md` and so on. Starts as the number of views of the blog posts page, or the highest `/page/N/` that the rendered page links to. Receives the count and the `WP_Post`. |
+| `agentwelcome_list_pages` | IDs of the list pages that are marked out of date when a published post changes. Starts as the blog page for a post, the WooCommerce shop page for a product, and the pages named in the List pages setting. Receives the IDs and the `WP_Post` that changed. |
 | `agentwelcome_is_noindex` | Whether a page counts as noindex. Starts as what its robots meta tag and `X-Robots-Tag` header say. Receives the result and the `WP_Post`. |
 | `agentwelcome_excluded_post_types` | Add or remove excluded post types in code. |
 | `agentwelcome_show_meta_box` | Show or hide the editor box. Receives the setting and the post type. |
@@ -69,6 +70,22 @@ add_filter( 'agentwelcome_excluded_post_types', function ( $types ) {
 // Hide the editor box for everyone.
 add_filter( 'agentwelcome_show_meta_box', '__return_false' );
 ```
+
+### List pages
+
+The blog page and the WooCommerce shop page are refreshed when what they show changes. Other pages that list posts, such as one with its own list template, can be named under AgentWelcome > Settings > Content > **List pages**. Those are refreshed when any content changes. Use the filter to choose which content refreshes a page:
+
+```php
+add_filter( 'agentwelcome_list_pages', function ( $ids, $post ) {
+	if ( 'event' === $post->post_type ) {
+		$ids[] = 42; // ID of the page that lists the events.
+	}
+
+	return $ids;
+}, 10, 2 );
+```
+
+With WPML or Polylang the translation of that page in the language of the post is used.
 
 ## Actions
 

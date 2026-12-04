@@ -25,6 +25,7 @@ use AgentWelcome\Cache\Candidates;
 use AgentWelcome\Cache\Changes;
 use AgentWelcome\Cache\Coverage;
 use AgentWelcome\Cache\Invalidator;
+use AgentWelcome\Cache\ListPages;
 use AgentWelcome\Cache\Lock;
 use AgentWelcome\Cache\PageCache;
 use AgentWelcome\Cache\PageStatus;
@@ -161,6 +162,7 @@ final class Plugin {
 			$pages,
 			$batch,
 			$invalidator,
+			new ListPages( $store, $pages, $options, $urls ),
 			$changes,
 			new Capabilities(),
 			new OutputCache(),
