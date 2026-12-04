@@ -1,6 +1,6 @@
 <?php
 /**
- * Editor box: stored Markdown status and refresh, hide from AgentWelcome, and description override.
+ * Edit screen controls: the editor box, and the block editor panel for hiding a page and describing it.
  *
  * @package AgentWelcome
  */
@@ -10,7 +10,7 @@ declare(strict_types=1);
 namespace AgentWelcome\Admin;
 
 use AgentWelcome\Cache\PageStatus;
-use AgentWelcome\Content\PostMeta;
+use AgentWelcome\Content\PageControls;
 use AgentWelcome\Content\PostTypes;
 use AgentWelcome\Contracts\Hookable;
 use AgentWelcome\Settings\Options;
@@ -18,7 +18,7 @@ use WP_Post;
 
 defined( 'ABSPATH' ) || exit;
 
-/** The AgentWelcome box on the edit screen: shows the state of the page and saves the hide and description choices. */
+/** The AgentWelcome box shows the state of the page. The hide and description choices are in the box in the classic editor, and in a sidebar panel in the block editor. */
 final class MetaBox implements Hookable {
 
 	/** Nonce action of the box. */
@@ -44,6 +44,7 @@ final class MetaBox implements Hookable {
 		add_action( 'add_meta_boxes', array( $this, 'add' ) );
 		add_action( 'save_post', array( $this, 'save' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue' ) );
+		add_action( 'enqueue_block_editor_assets', array( $this, 'enqueue_panel' ) );
 	}
 
 	/**
@@ -52,19 +53,68 @@ final class MetaBox implements Hookable {
 	 * @return void
 	 */
 	public function add(): void {
-		$setting = (bool) $this->options->get( 'show_meta_box', true );
-		$types   = array_values(
-			array_filter(
-				$this->post_types->enabled(),
-				static fn( string $type ): bool => (bool) apply_filters( 'agentwelcome_show_meta_box', $setting, $type )
-			)
-		);
+		$types = $this->types();
 
 		if ( empty( $types ) ) {
 			return;
 		}
 
-		add_meta_box( 'agentwelcome', __( 'AgentWelcome', 'agentwelcome' ), array( $this, 'render' ), $types, 'side' );
+		// In the block editor the sidebar panel already has the plugin name, so the box says what it is left with.
+		$title = $this->in_block_editor() ? __( 'AgentWelcome status', 'agentwelcome' ) : __( 'AgentWelcome', 'agentwelcome' );
+
+		add_meta_box( 'agentwelcome', $title, array( $this, 'render' ), $types, 'side' );
+	}
+
+	/**
+	 * Post types that show the controls.
+	 *
+	 * @return string[] Post type names.
+	 */
+	private function types(): array {
+		$setting = (bool) $this->options->get( 'show_meta_box', true );
+
+		return array_values(
+			array_filter(
+				$this->post_types->enabled(),
+				static fn( string $type ): bool => (bool) apply_filters( 'agentwelcome_show_meta_box', $setting, $type )
+			)
+		);
+	}
+
+	/**
+	 * Whether the page is being edited in the block editor.
+	 *
+	 * @return bool True in the block editor.
+	 */
+	private function in_block_editor(): bool {
+		$screen = get_current_screen();
+
+		return null !== $screen && $screen->is_block_editor();
+	}
+
+	/**
+	 * Loads the sidebar panel in the block editor of a page.
+	 *
+	 * @return void
+	 */
+	public function enqueue_panel(): void {
+		$screen = get_current_screen();
+
+		// The same hook runs in the site and widgets editors, which edit no single page.
+		if ( null === $screen || 'post' !== $screen->base || ! in_array( $screen->post_type, $this->types(), true ) ) {
+			return;
+		}
+
+		$file    = 'assets/js/editor-panel.js';
+		$strings = array(
+			'title'       => __( 'AgentWelcome', 'agentwelcome' ),
+			'hide'        => __( 'Hide this page from AgentWelcome', 'agentwelcome' ),
+			'description' => __( 'Description for llms.txt', 'agentwelcome' ),
+			'help'        => __( 'When empty, the meta description of the page is used, then the excerpt. The page content is never used.', 'agentwelcome' ),
+		);
+
+		wp_enqueue_script( 'agentwelcome-editor-panel', AGENTWELCOME_URL . $file, array( 'wp-plugins', 'wp-edit-post', 'wp-components', 'wp-data', 'wp-element' ), Assets::version( $file ), true );
+		wp_add_inline_script( 'agentwelcome-editor-panel', 'window.agentwelcomePanel = ' . wp_json_encode( $strings ) . ';', 'before' );
 	}
 
 	/**
@@ -74,7 +124,8 @@ final class MetaBox implements Hookable {
 	 * @return void
 	 */
 	public function enqueue( string $hook ): void {
-		if ( 'post.php' !== $hook ) {
+		// A new page is saved in place by the block editor, so its box needs the script as well.
+		if ( ! in_array( $hook, array( 'post.php', 'post-new.php' ), true ) ) {
 			return;
 		}
 
@@ -89,16 +140,23 @@ final class MetaBox implements Hookable {
 	 * @return void
 	 */
 	public function render( WP_Post $post ): void {
-		wp_nonce_field( self::NONCE_ACTION, self::NONCE_NAME );
+		// The block editor saves the box after the panel, so fields here would put the old values back.
+		$with_fields = ! $this->in_block_editor();
+
+		if ( $with_fields ) {
+			wp_nonce_field( self::NONCE_ACTION, self::NONCE_NAME );
+		}
 
 		View::render(
 			'metabox',
-			array(
-				'post'        => $post,
-				'excluded'    => (bool) get_post_meta( $post->ID, PostMeta::EXCLUDE, true ),
-				'description' => (string) get_post_meta( $post->ID, PostMeta::DESCRIPTION, true ),
-				'status'      => $this->status->for_post( $post ),
-				'verify_url'  => current_user_can( 'manage_options' ) ? VerifyPage::url( array( 'url' => (string) get_permalink( $post ) ) ) : '',
+			array_merge(
+				PageControls::read( $post->ID ),
+				array(
+					'post'        => $post,
+					'with_fields' => $with_fields,
+					'status'      => $this->status->for_post( $post ),
+					'verify_url'  => current_user_can( 'manage_options' ) ? VerifyPage::url( array( 'url' => (string) get_permalink( $post ) ) ) : '',
+				)
 			)
 		);
 	}
@@ -120,18 +178,7 @@ final class MetaBox implements Hookable {
 			return;
 		}
 
-		if ( empty( $_POST['agentwelcome_exclude'] ) ) {
-			delete_post_meta( $post_id, PostMeta::EXCLUDE );
-		} else {
-			update_post_meta( $post_id, PostMeta::EXCLUDE, 1 );
-		}
-
-		$description = isset( $_POST['agentwelcome_description'] ) ? sanitize_textarea_field( wp_unslash( $_POST['agentwelcome_description'] ) ) : '';
-
-		if ( '' === $description ) {
-			delete_post_meta( $post_id, PostMeta::DESCRIPTION );
-		} else {
-			update_post_meta( $post_id, PostMeta::DESCRIPTION, $description );
-		}
+		PageControls::save_hidden( $post_id, ! empty( $_POST['agentwelcome_exclude'] ) );
+		PageControls::save_description( $post_id, isset( $_POST['agentwelcome_description'] ) ? sanitize_textarea_field( wp_unslash( $_POST['agentwelcome_description'] ) ) : '' );
 	}
 }

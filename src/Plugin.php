@@ -62,6 +62,7 @@ use AgentWelcome\Rendering\HeadingRules;
 use AgentWelcome\Rendering\Renderer;
 use AgentWelcome\Rendering\Selector;
 use AgentWelcome\Rest\LlmsController;
+use AgentWelcome\Rest\PageControlsField;
 use AgentWelcome\Rest\PagesController;
 use AgentWelcome\Rest\ScanController;
 use AgentWelcome\Robots\CrawlerCheck;
@@ -170,6 +171,7 @@ final class Plugin {
 			new DiscoveryTags( $eligibility, $urls, $environment, $store ),
 			new CronAuth( $options ),
 			new PagesController( $store, $pages, $status, $eligibility, $environment ),
+			new PageControlsField( $post_types ),
 			$scan,
 			new ScanController( $scan, $environment ),
 			new LlmsController( $llms_options ),

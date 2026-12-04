@@ -23,14 +23,19 @@ $state  = $vars['status'];
 		<button type="button" class="button" data-agentwelcome-action="clear" <?php disabled( ! $state['can_clear'] ); ?>><?php esc_html_e( 'Clear', 'agentwelcome' ); ?></button>
 	</p>
 	<p class="description"><?php esc_html_e( 'Save or update the page first. Regeneration reads the saved page.', 'agentwelcome' ); ?></p>
-	<?php if ( '' !== $vars['verify_url'] && 'unavailable' !== $state['state'] ) : ?>
-		<p><a href="<?php echo esc_url( $vars['verify_url'] ); ?>"><?php esc_html_e( 'Check against the page', 'agentwelcome' ); ?></a></p>
+	<?php if ( '' !== $vars['verify_url'] ) : ?>
+		<p data-agentwelcome-verify<?php echo 'unavailable' === $state['state'] ? ' hidden' : ''; ?>><a href="<?php echo esc_url( $vars['verify_url'] ); ?>"><?php esc_html_e( 'Check against the page', 'agentwelcome' ); ?></a></p>
 	<?php endif; ?>
 </div>
+<?php
+if ( ! $vars['with_fields'] ) {
+	return;
+}
+?>
 <hr />
 <p>
 	<label>
-		<input type="checkbox" name="agentwelcome_exclude" value="1" <?php checked( $vars['excluded'] ); ?> />
+		<input type="checkbox" name="agentwelcome_exclude" value="1" <?php checked( $vars['hidden'] ); ?> />
 		<?php esc_html_e( 'Hide this page from AgentWelcome', 'agentwelcome' ); ?>
 	</label>
 </p>

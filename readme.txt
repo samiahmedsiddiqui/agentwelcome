@@ -148,7 +148,7 @@ Pages refresh in the background when you save them. To refresh by hand use "Rege
 
 = Who can edit llms.txt? =
 
-Administrators, through the `agentwelcome_manage_files` capability that they get automatically. You can give that capability to any role or user with a role editor plugin, and those users see a menu with the llms.txt page only. Settings, Verify & Preview and the cache buttons stay with administrators. A tool that signs in with an application password can read and change the same settings through the REST API, for a user who has that capability. Editors can still hide a page or set its description from the AgentWelcome box on pages they can edit.
+Administrators, through the `agentwelcome_manage_files` capability that they get automatically. You can give that capability to any role or user with a role editor plugin, and those users see a menu with the llms.txt page only. Settings, Verify & Preview and the cache buttons stay with administrators. A tool that signs in with an application password can read and change the same settings through the REST API, for a user who has that capability. Editors can still hide a page or set its description on the edit screen of pages they can edit.
 
 = How do I let a script or an AI tool update llms.txt? =
 
@@ -188,7 +188,7 @@ Yes. Use the `agentwelcome_is_eligible` filter to leave out a single post, `agen
 
 = Can I hide the AgentWelcome box on the edit screen? =
 
-Yes. Untick "Show the AgentWelcome box on the edit screen" in AgentWelcome > Settings. Anything already saved on a page, such as hiding it or its description, keeps working.
+Yes. Untick "Show the AgentWelcome box on the edit screen" in AgentWelcome > Settings. This also hides the sidebar panel of the block editor. Anything already saved on a page, such as hiding it or its description, keeps working.
 
 = Can I change what counts as the main content? =
 
@@ -212,6 +212,7 @@ Developed with AI coding tools and maintained by Sami Ahmed Siddiqui. Every chan
 == Changelog ==
 
 = 1.2.0 =
+* New: in the block editor, "Hide this page from AgentWelcome" and the llms.txt description are in an AgentWelcome panel of the page sidebar, saved together with the page. The status in the AgentWelcome box is updated after each save. The classic editor keeps them in the AgentWelcome box.
 * Fix: publishing, changing or removing a post now refreshes the blog page and its later pages, and a product refreshes the WooCommerce shop page. Name other list pages under Settings > Content > List pages, or with the `agentwelcome_list_pages` filter.
 * New: WPML support for sites with a directory or a domain per language: Markdown pages and discovery tags for every translation, one llms.txt with a part for each language, and the page's own language in the front matter.
 * New: the same support for Polylang, with a directory, a subdomain or a domain per language.
