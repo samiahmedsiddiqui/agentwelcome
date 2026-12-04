@@ -30,6 +30,7 @@ final class Options {
 			'excluded_post_types'  => array(),
 			'excluded_posts'       => '',
 			'excluded_terms'       => array(),
+			'list_pages'           => '',
 			'exclude_noindex'      => true,
 			'exclude_restricted'   => true,
 			'content_selector'     => '',

@@ -1,4 +1,5 @@
 """Paginated views of a list page (/blog/page/2.md) are served, stored, refreshed and verified one by one."""
+import json
 import urllib.parse
 from kit import *
 
@@ -142,6 +143,20 @@ try:
     check("a page that is not named as a list is left alone", state(other) == "fresh")
     php("add_filter( 'agentwelcome_list_pages', fn( $ids ) => array_merge( $ids, array( %d ) ) ); wp_update_post( array( 'ID' => %d, 'post_title' => 'Renamed' ) );" % (other, draft))
     check("a page added by the filter is marked out of date", state(other) == "stale" and queued(other) == [[other]], (state(other), queued(other)))
+    for label, value in (("ID", str(other)), ("address", "/integ-pg-other/")):
+        wpcli("option", "update", "agentwelcome_settings", json.dumps({"list_pages": value}), "--format=json")
+        refresh((other, 1))
+        wpcli("post", "update", str(draft), "--post_content=<p>Listed by %s.</p>" % label)
+        check("a page named in the settings by %s is marked out of date" % label, state(other) == "stale" and queued(other) == [[other]], (state(other), queued(other)))
+    refresh((other, 1))
+    php("wp_insert_post( array( 'post_type' => 'wp_block', 'post_title' => 'Pg Block', 'post_name' => 'integ-pg-block', 'post_status' => 'publish' ) );")
+    check("but not by a type that visitors do not see", state(other) == "fresh", state(other))
+    php("foreach ( get_posts( array( 'post_type' => 'wp_block', 'name' => 'integ-pg-block' ) ) as $p ) { wp_delete_post( $p->ID, true ); }")
+    saved = jphp("$o = new AgentWelcome\\Settings\\Options(); $s = new AgentWelcome\\Settings\\Sanitizer( new AgentWelcome\\Content\\PostTypes( $o ), $o ); echo json_encode( $s->sanitize( array( 'list_pages' => '42, events/ ' . chr(10) . chr(10) . '/%d9%85/' . chr(10) . '42' ) )['list_pages'] );")
+    check("the setting is saved one per line, keeping escapes", saved == "42\n/events/\n/%d9%85/", saved)
+    page = admin.get("/wp-admin/admin.php?page=agentwelcome")[2]
+    check("the settings page has the field", "agentwelcome_settings[list_pages]" in page)
+    wpcli("option", "delete", "agentwelcome_settings")
     refresh((other, 1))
     wpcli("option", "update", "kit_woocommerce", "1")
     wpcli("option", "update", "woocommerce_shop_page_id", str(other))

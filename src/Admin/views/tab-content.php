@@ -1,6 +1,6 @@
 <?php
 /**
- * Content tab: post types, exclusions and the editor box.
+ * Content tab: post types, exclusions, list pages and the editor box.
  *
  * @package AgentWelcome
  */
@@ -49,6 +49,16 @@ $options = $vars['options'];
 			<?php esc_html_e( 'Leave out pages that visitors cannot read', 'agentwelcome' ); ?>
 		</label>
 		<p class="description"><?php esc_html_e( 'Skips pages that answer a logged-out visitor with HTTP 401 or 403, or send the visitor to another page such as a login page, in llms.txt, llms-full.txt and as Markdown. Membership and access-control plugins do this.', 'agentwelcome' ); ?></p>
+	</div>
+</section>
+
+<section class="agentwelcome-card">
+	<h2><?php esc_html_e( 'List pages', 'agentwelcome' ); ?></h2>
+	<p class="agentwelcome-intro"><?php esc_html_e( 'A page that lists other content is refreshed when that content changes. The blog page and the WooCommerce shop page are already covered.', 'agentwelcome' ); ?></p>
+	<div class="agentwelcome-field">
+		<label for="agentwelcome-list-pages"><?php esc_html_e( 'Other list pages', 'agentwelcome' ); ?></label>
+		<textarea id="agentwelcome-list-pages" name="<?php echo esc_attr( $name ); ?>[list_pages]" rows="3" class="large-text code" placeholder="42&#10;/events/"><?php echo esc_textarea( (string) $options->get( 'list_pages', '' ) ); ?></textarea>
+		<p class="description"><?php esc_html_e( 'One per line, as a page ID or address. These pages are refreshed when any published post, page or custom post type changes.', 'agentwelcome' ); ?></p>
 	</div>
 </section>
 

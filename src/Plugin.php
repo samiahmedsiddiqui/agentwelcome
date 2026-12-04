@@ -162,7 +162,7 @@ final class Plugin {
 			$pages,
 			$batch,
 			$invalidator,
-			new ListPages( $store, $pages ),
+			new ListPages( $store, $pages, $options, $urls ),
 			$changes,
 			new Capabilities(),
 			new OutputCache(),

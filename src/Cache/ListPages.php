@@ -11,6 +11,8 @@ namespace AgentWelcome\Cache;
 
 use AgentWelcome\Content\Language;
 use AgentWelcome\Contracts\Hookable;
+use AgentWelcome\Http\Urls;
+use AgentWelcome\Settings\Options;
 use WP_Post;
 
 defined( 'ABSPATH' ) || exit;
@@ -19,10 +21,17 @@ defined( 'ABSPATH' ) || exit;
 final class ListPages implements Hookable {
 
 	/**
-	 * @param Store     $store Stored copies.
-	 * @param PageCache $pages Queues refreshes.
+	 * @param Store     $store   Stored copies.
+	 * @param PageCache $pages   Queues refreshes.
+	 * @param Options   $options Saved settings.
+	 * @param Urls      $urls    Finds the page of an address.
 	 */
-	public function __construct( private Store $store, private PageCache $pages ) {}
+	public function __construct(
+		private Store $store,
+		private PageCache $pages,
+		private Options $options,
+		private Urls $urls
+	) {}
 
 	/**
 	 * @return void
@@ -89,17 +98,22 @@ final class ListPages implements Hookable {
 	private function of( WP_Post $post ): array {
 		return Language::run(
 			Language::of( $post ),
-			static function () use ( $post ): array {
+			function () use ( $post ): array {
 				$ids = array();
 
 				if ( 'post' === $post->post_type && 'page' === get_option( 'show_on_front' ) ) {
 					$ids[] = (int) get_option( 'page_for_posts' );
 				}
 
+				// Menus, templates and other internal types are not shown in lists.
+				if ( is_post_type_viewable( $post->post_type ) ) {
+					$ids = array_merge( $ids, $this->saved() );
+				}
+
 				/**
 				 * Filters the list pages that are marked out of date when a published post changes.
 				 *
-				 * @param int[]   $ids  Page IDs. Starts as the blog page for a post.
+				 * @param int[]   $ids  Page IDs. Starts as the blog page for a post, and the pages named in the settings.
 				 * @param WP_Post $post The post that changed.
 				 */
 				$ids = (array) apply_filters( 'agentwelcome_list_pages', $ids, $post );
@@ -107,5 +121,25 @@ final class ListPages implements Hookable {
 				return array_values( array_unique( array_filter( array_map( 'absint', $ids ) ) ) );
 			}
 		);
+	}
+
+	/**
+	 * The list pages named in the settings.
+	 *
+	 * @return int[] Page IDs. A line that matches no page is left out.
+	 */
+	private function saved(): array {
+		$lines = preg_split( '/[\r\n,]+/', (string) $this->options->get( 'list_pages', '' ) );
+		$ids   = array();
+
+		foreach ( (array) $lines as $line ) {
+			$line = trim( $line );
+
+			if ( '' !== $line ) {
+				$ids[] = ctype_digit( $line ) ? (int) $line : (int) ( $this->urls->resolve_url( $line )->ID ?? 0 );
+			}
+		}
+
+		return $ids;
 	}
 }

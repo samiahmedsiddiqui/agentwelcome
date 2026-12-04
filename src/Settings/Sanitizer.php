@@ -67,6 +67,7 @@ final class Sanitizer {
 				'excluded_post_types'  => $post_types,
 				'excluded_posts'       => isset( $input['excluded_posts'] ) ? sanitize_textarea_field( $input['excluded_posts'] ) : '',
 				'excluded_terms'       => $terms,
+				'list_pages'           => $this->list_pages( $input ),
 				'exclude_noindex'      => ! empty( $input['exclude_noindex'] ),
 				'exclude_restricted'   => ! empty( $input['exclude_restricted'] ),
 				'content_selector'     => implode( ', ', $content['valid'] ),
@@ -88,6 +89,34 @@ final class Sanitizer {
 		);
 
 		return $this->last;
+	}
+
+	/**
+	 * Cleans the list pages that were typed in. Percent escapes are kept, because addresses in other scripts are pasted with them.
+	 *
+	 * @param array<string, mixed> $input Raw submitted values.
+	 * @return string One page ID or address per line.
+	 */
+	private function list_pages( array $input ): string {
+		$lines = preg_split( '/[\r\n,]+/', isset( $input['list_pages'] ) ? (string) $input['list_pages'] : '' );
+		$clean = array();
+
+		foreach ( (array) $lines as $line ) {
+			$line = trim( $line );
+
+			if ( '' === $line ) {
+				continue;
+			}
+
+			// Without a leading slash, esc_url_raw() would read a path as a host name.
+			if ( ! ctype_digit( $line ) ) {
+				$line = esc_url_raw( 1 === preg_match( '#^(/|https?://)#i', $line ) ? $line : '/' . $line, array( 'http', 'https' ) );
+			}
+
+			$clean[] = $line;
+		}
+
+		return implode( "\n", array_unique( array_filter( $clean ) ) );
 	}
 
 	/**

@@ -212,7 +212,7 @@ Developed with AI coding tools and maintained by Sami Ahmed Siddiqui. Every chan
 == Changelog ==
 
 = 1.2.0 =
-* Fix: publishing, changing or removing a post now refreshes the blog page and its later pages, and a product refreshes the WooCommerce shop page. The `agentwelcome_list_pages` filter adds other list pages.
+* Fix: publishing, changing or removing a post now refreshes the blog page and its later pages, and a product refreshes the WooCommerce shop page. Name other list pages under Settings > Content > List pages, or with the `agentwelcome_list_pages` filter.
 * New: WPML support for sites with a directory or a domain per language: Markdown pages and discovery tags for every translation, one llms.txt with a part for each language, and the page's own language in the front matter.
 * New: the same support for Polylang, with a directory, a subdomain or a domain per language.
 * Fix: pages set to noindex and pages that visitors cannot read no longer get the Markdown link in their head, and are no longer returned as Markdown to clients that send `Accept: text/markdown`.
