@@ -31,6 +31,26 @@ def verify(path):
     return admin.get("/wp-admin/admin.php?page=agentwelcome-verify&url=" + urllib.parse.quote(B + "/%s/" % path, safe=""))[2]
 
 
+def state(pid, paged=1):
+    return paged_row(pid, paged)["state"]
+
+
+def queued(pid):
+    """The queued refreshes of a page, as the arguments of each."""
+    all_args = jphp("$found = array(); foreach ( _get_cron_array() as $at ) { foreach ( $at['agentwelcome_generate_post'] ?? array() as $event ) { $found[] = $event['args']; } } echo json_encode( $found );")
+    return [a for a in all_args if a[0] == pid]
+
+
+def refresh(*views):
+    for pid, paged in views:
+        php("do_action( 'agentwelcome_generate_post', %d, %d );" % (pid, paged))
+    wpcli("cron", "event", "delete", "agentwelcome_generate_post")
+
+
+def new_post(slug, status="publish"):
+    return int(wpcli("post", "create", "--post_title=" + slug, "--post_name=" + slug, "--post_status=" + status, "--post_content=<p>Body.</p>", "--porcelain").strip().splitlines()[-1])
+
+
 old = {k: wpcli("option", "get", k).strip() for k in ("show_on_front", "page_on_front", "page_for_posts", "posts_per_page")}
 try:
     set_env(no_cron=True)
@@ -91,6 +111,46 @@ try:
     md(BLOG + "/page/2")
     events = jphp("echo json_encode( array_values( array_filter( _get_cron_array() ? array_merge( ...array_map( fn( $e ) => isset( $e['agentwelcome_generate_post'] ) ? array_map( fn( $x ) => $x['args'], array_values( $e['agentwelcome_generate_post'] ) ) : array(), _get_cron_array() ) ) : array() ) ) );")
     check("a refresh is queued for the view with its number", [blog, 2] in events, events)
+
+    print("--- a change to a post")
+    views = ((blog, 1), (blog, 2))
+    refresh(*views)
+    draft = new_post("integ-pg-draft", "draft")
+    check("a draft changes no list", state(blog) == "fresh" and state(blog, 2) == "fresh" and queued(blog) == [], queued(blog))
+    wpcli("post", "update", str(draft), "--post_status=publish")
+    check("publishing a post marks every view of the blog page out of date", state(blog) == "stale" and state(blog, 2) == "stale")
+    check("and queues the first view only", queued(blog) == [[blog]], queued(blog))
+    for label, args in (("editing a published post", ("update", str(draft), "--post_content=<p>Edited.</p>")), ("unpublishing it", ("update", str(draft), "--post_status=draft"))):
+        wpcli("post", "update", str(draft), "--post_status=publish")
+        refresh(*views)
+        wpcli("post", *args)
+        check("%s does too" % label, state(blog) == "stale" and state(blog, 2) == "stale", (state(blog), state(blog, 2)))
+    for label, force in (("trashing it", ()), ("deleting it without the trash", ("--force",))):
+        gone = new_post("integ-pg-gone")
+        refresh(*views)
+        wpcli("post", "delete", str(gone), *force)
+        check("%s does too" % label, state(blog) == "stale" and state(blog, 2) == "stale", (state(blog), state(blog, 2)))
+        if not force:
+            wpcli("post", "delete", str(gone), "--force")
+    refresh(*views)
+    php("for ( $i = 1; $i <= 3; $i++ ) { wp_insert_post( array( 'post_title' => 'Bulk ' . $i, 'post_name' => 'integ-pg-bulk-' . $i, 'post_status' => 'publish' ) ); }")
+    check("many posts at once queue one refresh of the list", queued(blog) == [[blog]], queued(blog))
+
+    print("--- other list pages")
+    refresh((other, 1))
+    wpcli("post", "update", str(draft), "--post_content=<p>Not on the other page.</p>", "--post_status=publish")
+    check("a page that is not named as a list is left alone", state(other) == "fresh")
+    php("add_filter( 'agentwelcome_list_pages', fn( $ids ) => array_merge( $ids, array( %d ) ) ); wp_update_post( array( 'ID' => %d, 'post_title' => 'Renamed' ) );" % (other, draft))
+    check("a page added by the filter is marked out of date", state(other) == "stale" and queued(other) == [[other]], (state(other), queued(other)))
+    refresh((other, 1))
+    wpcli("option", "update", "kit_woocommerce", "1")
+    wpcli("option", "update", "woocommerce_shop_page_id", str(other))
+    refresh(*views)
+    product = int(php("echo wp_insert_post( array( 'post_type' => 'product', 'post_title' => 'Pg Product', 'post_name' => 'integ-pg-product', 'post_status' => 'publish' ) );"))
+    check("a product marks the shop page out of date, not the blog page", state(other) == "stale" and state(blog) == "fresh", (state(other), state(blog)))
+    wpcli("option", "delete", "kit_woocommerce")
+    wpcli("option", "delete", "woocommerce_shop_page_id")
+    php("foreach ( array( %d, %d ) as $id ) { wp_delete_post( $id, true ); } global $wpdb; foreach ( $wpdb->get_col( \"SELECT ID FROM {$wpdb->posts} WHERE post_name LIKE 'integ-pg-bulk-%%'\" ) as $id ) { wp_delete_post( (int) $id, true ); }" % (draft, product))
 
     print("--- a page that lists posts itself")
     custom = create_page("Pg List", "[kit_list]", post_name="integ-pg-list")

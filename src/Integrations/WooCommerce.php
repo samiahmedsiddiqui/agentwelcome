@@ -1,6 +1,6 @@
 <?php
 /**
- * Leaves the WooCommerce cart, checkout, account and terms pages out.
+ * Leaves the WooCommerce cart, checkout, account and terms pages out, and keeps the shop page current.
  *
  * @package AgentWelcome
  */
@@ -32,6 +32,7 @@ final class WooCommerce implements Hookable {
 	 */
 	public function register(): void {
 		add_filter( 'agentwelcome_is_eligible', array( $this, 'filter' ), 10, 2 );
+		add_filter( 'agentwelcome_list_pages', array( $this, 'list_pages' ), 5, 2 );
 
 		foreach ( self::PAGES as $page ) {
 			add_action( 'update_option_woocommerce_' . $page . '_page_id', array( $this, 'on_page_changed' ), 10, 2 );
@@ -49,6 +50,23 @@ final class WooCommerce implements Hookable {
 		}
 
 		return ! in_array( $post->ID, $this->ids(), true );
+	}
+
+	/**
+	 * Adds the shop page to the list pages of a product.
+	 *
+	 * @param mixed $ids  Page IDs.
+	 * @param mixed $post The post that changed.
+	 * @return mixed Page IDs.
+	 */
+	public function list_pages( mixed $ids, mixed $post = null ): mixed {
+		if ( ! is_array( $ids ) || ! $post instanceof WP_Post || 'product' !== $post->post_type || ! $this->is_active() ) {
+			return $ids;
+		}
+
+		$ids[] = $this->page_id( 'shop' );
+
+		return $ids;
 	}
 
 	/**
@@ -71,21 +89,21 @@ final class WooCommerce implements Hookable {
 	}
 
 	/**
-	 * Reads the page IDs the way WooCommerce does, so translation plugins that filter them are respected.
-	 *
 	 * @return int[] IDs of the pages left out.
 	 */
 	private function ids(): array {
-		$ids = array();
+		$pages = (array) apply_filters( 'agentwelcome_woocommerce_excluded_pages', self::PAGES );
 
-		foreach ( (array) apply_filters( 'agentwelcome_woocommerce_excluded_pages', self::PAGES ) as $page ) {
-			$id = absint( apply_filters( 'woocommerce_get_' . $page . '_page_id', get_option( 'woocommerce_' . $page . '_page_id' ) ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound, WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- WooCommerce's own filter.
+		return array_values( array_filter( array_map( fn( mixed $page ): int => $this->page_id( (string) $page ), $pages ) ) );
+	}
 
-			if ( $id > 0 ) {
-				$ids[] = $id;
-			}
-		}
-
-		return $ids;
+	/**
+	 * Reads a page ID the way WooCommerce does, so translation plugins that filter it are respected.
+	 *
+	 * @param string $page WooCommerce page name.
+	 * @return int The page ID, or 0 when none is set.
+	 */
+	private function page_id( string $page ): int {
+		return absint( apply_filters( 'woocommerce_get_' . $page . '_page_id', get_option( 'woocommerce_' . $page . '_page_id' ) ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound, WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- WooCommerce's own filter.
 	}
 }

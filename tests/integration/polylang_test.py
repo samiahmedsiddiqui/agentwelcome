@@ -176,6 +176,11 @@ try:
     check("page/2.md is served per language", is_md(code, h) and "Article" in body and "Pll Post" not in body, (code, body[:400]))
     check("a view beyond the language's posts is a 404", plain_404(*get("/fr/integ-pll-journal/page/3.md", follow=False)[:2]))
 
+    print("--- a change to a post")
+    warm()
+    php("wp_update_post( array( 'ID' => %d, 'post_content' => '<p>Texte modifié.</p>' ) );" % ids["post2_fr"])
+    check("a French post marks the French blog page out of date, not the English one", row(ids["blog_fr"])["state"] == "stale" and row(ids["blog_en"])["state"] == "fresh", (row(ids["blog_fr"])["state"], row(ids["blog_en"])["state"]))
+
     print("--- exclusions")
     wpcli("option", "update", "agentwelcome_settings", json.dumps({"excluded_terms": [ids["term"]]}), "--format=json")
     check("excluding a term also leaves out the posts of its translations", plain_404(*get("/fr/integ-pll-article-1.md", follow=False)[:2]) and is_md(*get("/fr/integ-pll-article-2.md")[:2]))
