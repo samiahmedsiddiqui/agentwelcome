@@ -24,7 +24,7 @@ Works with default WordPress permalinks and with the [Custom Permalinks](https:/
 
 1. A request for `/about.md` is caught early (on `parse_request`), so no rewrite rules are added and nothing needs flushing.
 2. The post is resolved from the path and checked for eligibility: published, not password protected, post type enabled, not excluded.
-3. The page is fetched from its own public URL as a logged-out visitor, so theme templates, ACF output and page builders are included. If that fails, the post content is used instead.
+3. The page is fetched from its own public URL as a logged-out visitor, so theme templates, ACF output and page builders are included. If that fails, an earlier copy that was read this way is kept. Without one, the post content is used instead.
 4. The main content is selected (`main`, `[role="main"]`, `#content`, `#main`, `.site-content`, `article`, then `body`). Navigation, sidebars, forms, scripts, hidden elements and site-level headers and footers are removed. Headers and footers inside an `article`, `main` or `section` are kept. The result is converted to Markdown with a metadata header.
 
 ## WPML and Polylang
@@ -79,7 +79,7 @@ A page that lists posts, such as the page set as the blog page or a page with it
 
 Pages are read as a logged-out visitor, but `llms.txt` is built from the database. A page that a membership or access-control plugin hides from visitors could therefore leak its title, link and description, so it is left out of `llms.txt`, `llms-full.txt` and the `.md` files (the `.md` URL gets the 404 described below). A page counts as restricted when the request for its address gets HTTP 403, or HTTP 401 that does not ask for HTTP Basic credentials, or is redirected to a different path, such as a login page. A trailing slash, http to https, www and non-www, the query string and the plugin's own `agentwelcome_render` argument do not count as a different path. A 401 that asks for HTTP Basic credentials is a protected site, handled by the HTTP Basic authentication setting.
 
-A restricted page is never built from its post content. The result is stored with the page, like noindex, so it shows after the page has been refreshed, and Verify & Preview and the editor box give the reason, for example HTTP 403 or redirected to `/login/`. A page that cannot be checked, because it was built without the rendered page, is served.
+A restricted page is never built from its post content, and it stays left out when a later load of it fails. The result is stored with the page, like noindex, so it shows after the page has been refreshed, and Verify & Preview and the editor box give the reason, for example HTTP 403 or redirected to `/login/`. A page that cannot be checked, because it was built without the rendered page, is served.
 
 Untick **Leave out pages that visitors cannot read** under AgentWelcome > Settings > Content > Exclusions to include such pages again; every page is then refreshed in the background. The `agentwelcome_is_restricted` filter includes a single page or a reason on purpose.
 

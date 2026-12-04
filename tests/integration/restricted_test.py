@@ -111,6 +111,14 @@ try:
     check("the editor box says so too", "visitors cannot read it" in admin.get("/wp-admin/post.php?post=%d&action=edit" % forbidden)[2])
     check("a readable page next to it is not affected", served("integ-rs-open") and restricted(ok) == "")
 
+    set_env(no_cron=True, loopback_timeout=True)
+    gen(forbidden)
+    r = row(forbidden)
+    check("a later load that fails keeps it left out", r["source"] == "restricted" and r["state"] == "stale" and r["markdown"] == "" and left_out("integ-rs-403"), r)
+    set_env(no_cron=True)
+    gen(forbidden)
+    check("and the next load that works makes the result current", row(forbidden)["state"] == "fresh" and restricted(forbidden) == "http_403", row(forbidden))
+
     print("--- a page that answers with 401 and no Basic challenge")
     restrict(unauth, "401")
     check("it is left out", left_out("integ-rs-401"))

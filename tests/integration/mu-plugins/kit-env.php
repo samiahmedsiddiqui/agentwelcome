@@ -71,6 +71,14 @@ if ( is_readable( $kit_file ) ) {
 	if ( ! empty( $kit['debug'] ) ) {
 		define( 'AGENTWELCOME_DEBUG', true );
 	}
+	if ( ! empty( $kit['loopback_timeout'] ) ) {
+		add_filter(
+			'pre_http_request',
+			static fn( $response, $args ) => isset( $args['headers']['X-AgentWelcome-Render'] ) ? new WP_Error( 'http_request_failed', 'cURL error 28: Operation timed out' ) : $response,
+			10,
+			2
+		);
+	}
 	if ( ! empty( $kit['no_loopback'] ) ) {
 		add_filter( 'agentwelcome_use_loopback', '__return_false' );
 	}

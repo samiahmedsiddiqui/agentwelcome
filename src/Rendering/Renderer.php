@@ -24,6 +24,8 @@ final class Renderer {
 
 	/** Redirects followed before giving up. */
 	private const MAX_REDIRECTS = 3;
+	/** Seconds to wait for a page request, unless the filter says otherwise. */
+	private const TIMEOUT = 30;
 
 	/**
 	 * @param Options $options Saved settings.
@@ -192,7 +194,7 @@ final class Renderer {
 		}
 
 		return array(
-			'timeout'             => (int) apply_filters( 'agentwelcome_loopback_timeout', 15 ),
+			'timeout'             => $this->timeout(),
 			'redirection'         => 0,
 			'sslverify'           => (bool) apply_filters( 'https_local_ssl_verify', false ), // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- Core hook.
 			'limit_response_size' => 5 * MB_IN_BYTES,
@@ -243,6 +245,30 @@ final class Renderer {
 	}
 
 	/**
+	 * Whether a request error says that the time ran out.
+	 *
+	 * @param string $message Error message of the request.
+	 * @return bool True for a timeout.
+	 */
+	public static function is_timeout( string $message ): bool {
+		return 1 === preg_match( '/cURL error 28\b|timed out/i', $message );
+	}
+
+	/**
+	 * Seconds to wait for the page request.
+	 *
+	 * @return int Seconds.
+	 */
+	private function timeout(): int {
+		/**
+		 * Filters how long the request for a page may take.
+		 *
+		 * @param int $seconds Seconds to wait.
+		 */
+		return (int) apply_filters( 'agentwelcome_loopback_timeout', self::TIMEOUT );
+	}
+
+	/**
 	 * Turns an error code into a sentence for the admin.
 	 *
 	 * @param string $code Error code.
@@ -251,6 +277,11 @@ final class Renderer {
 	private function notice( string $code ): string {
 		if ( '' === $code ) {
 			return '';
+		}
+
+		if ( 0 === strpos( $code, 'request_failed:' ) && self::is_timeout( $code ) ) {
+			/* translators: %d: number of seconds. */
+			return sprintf( __( 'The page took longer than %d seconds to load. A developer can raise this limit with the agentwelcome_loopback_timeout filter. Using the post content instead.', 'agentwelcome' ), $this->timeout() );
 		}
 
 		if ( 0 === strpos( $code, 'request_failed:' ) ) {

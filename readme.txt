@@ -168,7 +168,7 @@ Save the credentials in AgentWelcome > Settings > Rendering > Site access. Agent
 
 = What happens if the page cannot be fetched? =
 
-AgentWelcome falls back to the post content. That output is thinner, because fields printed by your theme are missing. Verify & Preview shows when this happens and why.
+AgentWelcome keeps the last Markdown it read from the page and tries again later. For a page it has not read yet, it falls back to the post content. That output is thinner, because fields printed by your theme are missing. Verify & Preview shows when this happens and why.
 
 = Why is a page I can see in the browser missing from llms.txt? =
 
@@ -217,6 +217,8 @@ Developed with AI coding tools and maintained by Sami Ahmed Siddiqui. Every chan
 * New: the same support for Polylang, with a directory, a subdomain or a domain per language.
 * Fix: pages set to noindex and pages that visitors cannot read no longer get the Markdown link in their head, and are no longer returned as Markdown to clients that send `Accept: text/markdown`.
 * Fix: Verify & Preview finds a page with a non-Latin slug, such as Arabic or Chinese, when its percent-encoded address is entered.
+* Change: the plugin waits up to 30 seconds, instead of 15, when it loads a page to build its Markdown, and says when a page took too long.
+* Fix: when a page cannot be loaded, the last Markdown read from it is kept instead of being replaced with the post content alone, and a restricted page stays left out.
 
 = 1.1.0 =
 * New: the pages of the blog page and other list pages, such as `/blog/page/2/`, are available as Markdown at `/blog/page/2.md`, each stored and refreshed on its own.

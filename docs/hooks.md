@@ -15,7 +15,7 @@ Filters and examples for changing what the plugin does from code.
 | `agentwelcome_show_meta_box` | Show or hide the editor box. Receives the setting and the post type. |
 | `agentwelcome_resolve_post` | Map a request path to a post. |
 | `agentwelcome_use_loopback` | Return `false` to skip fetching the page and use the post content. |
-| `agentwelcome_loopback_timeout` | Seconds to wait for the page request (default 15). |
+| `agentwelcome_loopback_timeout` | Seconds to wait for the page request (default 30). |
 | `agentwelcome_files_capability` | Capability that is checked for the llms.txt page (default `agentwelcome_manage_files`). |
 | `agentwelcome_max_concurrent_renders` | Pages that may be rendered at the same time for visitors (default 3). |
 | `agentwelcome_strip_selectors` | CSS selectors for elements to remove. |

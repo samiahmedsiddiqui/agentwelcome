@@ -154,8 +154,14 @@ final class CacheActions implements Hookable {
 			$notice = 'inactive';
 		} elseif ( ! $this->eligibility->is_eligible( $post ) ) {
 			$notice = 'not_served';
-		} elseif ( null === $this->pages->regenerate( $post ) ) {
-			$notice = 'busy';
+		} else {
+			$entry = $this->pages->regenerate( $post );
+
+			if ( null === $entry ) {
+				$notice = 'busy';
+			} elseif ( PageCache::kept_previous( $entry ) ) {
+				$notice = 'kept';
+			}
 		}
 
 		$back   = wp_get_referer();
@@ -295,6 +301,7 @@ final class CacheActions implements Hookable {
 			'busy'               => array( 'warning', __( 'This page is being generated right now. Try again in a few seconds.', 'agentwelcome' ) ),
 			'inactive'           => array( 'warning', __( 'AgentWelcome is inactive on this site, so nothing was regenerated.', 'agentwelcome' ) ),
 			'not_served'         => array( 'warning', __( 'This page is not served as Markdown, so nothing was regenerated.', 'agentwelcome' ) ),
+			'kept'               => array( 'warning', __( 'The page could not be loaded, so the previous result was kept. Verify & Preview shows why.', 'agentwelcome' ) ),
 		);
 
 		if ( ! isset( $map[ $code ] ) ) {

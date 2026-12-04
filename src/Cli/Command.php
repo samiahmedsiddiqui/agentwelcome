@@ -108,11 +108,16 @@ final class Command implements Hookable {
 		foreach ( $ids as $id ) {
 			$post = get_post( $id );
 
-			if ( $post instanceof WP_Post && $this->eligibility->is_eligible( $post ) && null !== $this->pages->regenerate( $post ) ) {
-				++$done;
-			} else {
+			$entry = $post instanceof WP_Post && $this->eligibility->is_eligible( $post ) ? $this->pages->regenerate( $post ) : null;
+
+			if ( null === $entry ) {
 				WP_CLI::debug( "Skipped {$id}." );
 				++$skipped;
+			} elseif ( PageCache::kept_previous( $entry ) ) {
+				WP_CLI::warning( "{$id}: the page could not be loaded, so the previous result was kept." );
+				++$skipped;
+			} else {
+				++$done;
 			}
 
 			$progress->tick();
