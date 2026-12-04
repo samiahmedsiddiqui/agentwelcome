@@ -19,6 +19,21 @@
 			return select( 'core/editor' ).getEditedPostAttribute( 'agentwelcome' );
 		}, [] );
 		var editPost = wp.data.useDispatch( 'core/editor' ).editPost;
+		var saving = wp.data.useSelect( function ( select ) {
+			var editor = select( 'core/editor' );
+
+			return editor.isSavingPost() && ! editor.isAutosavingPost();
+		}, [] );
+		var wasSaving = wp.element.useRef( false );
+
+		// Tells the status box when a save has finished.
+		wp.element.useEffect( function () {
+			if ( wasSaving.current && ! saving ) {
+				document.dispatchEvent( new window.CustomEvent( 'agentwelcome:saved' ) );
+			}
+
+			wasSaving.current = saving;
+		}, [ saving ] );
 
 		// Post types without this plugin's REST field have nothing to edit.
 		if ( ! choices ) {

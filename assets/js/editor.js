@@ -9,7 +9,28 @@
 		box.querySelector( '[data-agentwelcome-detail]' ).textContent = status.detail;
 		box.querySelector( '[data-agentwelcome-action="regenerate"]' ).disabled = ! status.can_regenerate;
 		box.querySelector( '[data-agentwelcome-action="clear"]' ).disabled = ! status.can_clear;
+
+		var verify = box.querySelector( '[data-agentwelcome-verify]' );
+
+		if ( verify ) {
+			verify.hidden = status.state === 'unavailable';
+		}
 	}
+
+	// The block editor saves without reloading, so the panel script says when the status has to be read again.
+	document.addEventListener( 'agentwelcome:saved', function () {
+		if ( ! window.wp || ! window.wp.apiFetch ) {
+			return;
+		}
+
+		document.querySelectorAll( '[data-agentwelcome-box]' ).forEach( function ( box ) {
+			window.wp.apiFetch( { path: box.getAttribute( 'data-path' ) } ).then( function ( status ) {
+				render( box, status );
+			} ).catch( function () {
+				// The box keeps what it showed. A reload reads the status again.
+			} );
+		} );
+	} );
 
 	document.addEventListener( 'click', function ( event ) {
 		var button = event.target.closest( '[data-agentwelcome-action]' );

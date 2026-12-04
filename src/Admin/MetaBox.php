@@ -124,7 +124,8 @@ final class MetaBox implements Hookable {
 	 * @return void
 	 */
 	public function enqueue( string $hook ): void {
-		if ( 'post.php' !== $hook ) {
+		// A new page is saved in place by the block editor, so its box needs the script as well.
+		if ( ! in_array( $hook, array( 'post.php', 'post-new.php' ), true ) ) {
 			return;
 		}
 

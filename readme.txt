@@ -212,7 +212,7 @@ Developed with AI coding tools and maintained by Sami Ahmed Siddiqui. Every chan
 == Changelog ==
 
 = 1.2.0 =
-* New: in the block editor, "Hide this page from AgentWelcome" and the llms.txt description are in an AgentWelcome panel of the page sidebar, saved together with the page. The classic editor keeps them in the AgentWelcome box.
+* New: in the block editor, "Hide this page from AgentWelcome" and the llms.txt description are in an AgentWelcome panel of the page sidebar, saved together with the page. The status in the AgentWelcome box is updated after each save. The classic editor keeps them in the AgentWelcome box.
 * Fix: publishing, changing or removing a post now refreshes the blog page and its later pages, and a product refreshes the WooCommerce shop page. Name other list pages under Settings > Content > List pages, or with the `agentwelcome_list_pages` filter.
 * New: WPML support for sites with a directory or a domain per language: Markdown pages and discovery tags for every translation, one llms.txt with a part for each language, and the page's own language in the front matter.
 * New: the same support for Polylang, with a directory, a subdomain or a domain per language.
