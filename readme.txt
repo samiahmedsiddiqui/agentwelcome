@@ -4,7 +4,7 @@ Tags: llms-txt, markdown, ai, llm, seo
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 8.0
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -212,15 +212,15 @@ Developed with AI coding tools and maintained by Sami Ahmed Siddiqui. Every chan
 == Changelog ==
 
 = 1.2.0 =
-* New: in the block editor, "Hide this page from AgentWelcome" and the llms.txt description are in an AgentWelcome panel of the page sidebar, saved together with the page. The status in the AgentWelcome box is updated after each save. The classic editor keeps them in the AgentWelcome box.
-* Fix: publishing, changing or removing a post now refreshes the blog page and its later pages, and a product refreshes the WooCommerce shop page. Name other list pages under Settings > Content > List pages, or with the `agentwelcome_list_pages` filter.
 * New: WPML support for sites with a directory or a domain per language: Markdown pages and discovery tags for every translation, one llms.txt with a part for each language, and the page's own language in the front matter.
 * New: the same support for Polylang, with a directory, a subdomain or a domain per language.
-* Fix: pages set to noindex and pages that visitors cannot read no longer get the Markdown link in their head, and are no longer returned as Markdown to clients that send `Accept: text/markdown`.
-* Fix: Verify & Preview finds a page with a non-Latin slug, such as Arabic or Chinese, when its percent-encoded address is entered.
+* New: in the block editor, "Hide this page from AgentWelcome" and the llms.txt description are in an AgentWelcome panel of the page sidebar, saved together with the page. The status in the AgentWelcome box is updated after each save. The classic editor keeps them in the AgentWelcome box.
 * Change: the plugin waits up to 30 seconds, instead of 15, when it loads a page to build its Markdown, and says when a page took too long.
+* Fix: publishing, changing or removing a post now refreshes the blog page and its later pages, and a product refreshes the WooCommerce shop page. Name other list pages under Settings > Content > List pages, or with the `agentwelcome_list_pages` filter.
 * Fix: when a page cannot be loaded, the last Markdown read from it is kept instead of being replaced with the post content alone, and a restricted page stays left out.
 * Fix: on `/page/2/` and later of a list page, the Markdown link in the head points to that page instead of the first one, and the blog page now has the link too.
+* Fix: pages set to noindex and pages that visitors cannot read no longer get the Markdown link in their head, and are no longer returned as Markdown to clients that send `Accept: text/markdown`.
+* Fix: Verify & Preview finds a page with a non-Latin slug, such as Arabic or Chinese, when its percent-encoded address is entered.
 
 = 1.1.0 =
 * New: the pages of the blog page and other list pages, such as `/blog/page/2/`, are available as Markdown at `/blog/page/2.md`, each stored and refreshed on its own.
