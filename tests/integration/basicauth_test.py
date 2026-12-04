@@ -70,7 +70,8 @@ try:
     check("the event is still pending", len([e for e in events("agentwelcome_generate_post") if e["args"] == [pid]]) == 1)
     wpcli("cron", "event", "run", "agentwelcome_generate_post")
     r = row(pid)
-    check("running it by hand works, but without credentials it can only read the post content, so the copy is kept as a stale fallback", r["source"] == "fallback" and r["state"] == "stale", (r["source"], r["state"]))
+    check("running it by hand works, but without credentials the page cannot be loaded, so the last copy is kept as out of date",
+          r["source"] == "loopback" and r["state"] == "stale" and "changed" in r["markdown"] and "changed again" not in r["markdown"], (r["source"], r["state"], r["markdown"]))
 
     print("--- the page read without credentials falls back, with a clear reason")
     wpcli("post", "update", str(pid), "--post_content=<p>Fallback text.</p>")
