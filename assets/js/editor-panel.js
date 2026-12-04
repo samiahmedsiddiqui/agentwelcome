@@ -37,10 +37,10 @@
 			{ name: 'agentwelcome-controls', title: strings.title },
 			el( wp.components.CheckboxControl, {
 				__nextHasNoMarginBottom: true,
-				label: strings.exclude,
-				checked: choices.exclude,
+				label: strings.hide,
+				checked: choices.hidden,
 				onChange: function ( value ) {
-					change( 'exclude', value );
+					change( 'hidden', value );
 				}
 			} ),
 			el( wp.components.TextareaControl, {

@@ -108,7 +108,7 @@ final class MetaBox implements Hookable {
 		$file    = 'assets/js/editor-panel.js';
 		$strings = array(
 			'title'       => __( 'AgentWelcome', 'agentwelcome' ),
-			'exclude'     => __( 'Hide this page from AgentWelcome', 'agentwelcome' ),
+			'hide'        => __( 'Hide this page from AgentWelcome', 'agentwelcome' ),
 			'description' => __( 'Description for llms.txt', 'agentwelcome' ),
 			'help'        => __( 'When empty, the meta description of the page is used, then the excerpt. The page content is never used.', 'agentwelcome' ),
 		);
@@ -177,7 +177,7 @@ final class MetaBox implements Hookable {
 			return;
 		}
 
-		PageControls::save_exclude( $post_id, ! empty( $_POST['agentwelcome_exclude'] ) );
+		PageControls::save_hidden( $post_id, ! empty( $_POST['agentwelcome_exclude'] ) );
 		PageControls::save_description( $post_id, isset( $_POST['agentwelcome_description'] ) ? sanitize_textarea_field( wp_unslash( $_POST['agentwelcome_description'] ) ) : '' );
 	}
 }

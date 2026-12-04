@@ -51,7 +51,7 @@ final class PageControlsField implements Hookable {
 					'type'        => 'object',
 					'context'     => array( 'edit' ),
 					'properties'  => array(
-						'exclude'     => array( 'type' => 'boolean' ),
+						'hidden'      => array( 'type' => 'boolean' ),
 						'description' => array( 'type' => 'string' ),
 					),
 				),
@@ -63,7 +63,7 @@ final class PageControlsField implements Hookable {
 	 * Reads the field.
 	 *
 	 * @param array<string, mixed> $page The prepared page.
-	 * @return array{exclude: bool, description: string} The choices.
+	 * @return array{hidden: bool, description: string} The choices.
 	 */
 	public function get( array $page ): array {
 		return PageControls::read( (int) ( $page['id'] ?? 0 ) );
@@ -81,8 +81,8 @@ final class PageControlsField implements Hookable {
 			return;
 		}
 
-		if ( isset( $value['exclude'] ) ) {
-			PageControls::save_exclude( $post->ID, rest_sanitize_boolean( $value['exclude'] ) );
+		if ( isset( $value['hidden'] ) ) {
+			PageControls::save_hidden( $post->ID, rest_sanitize_boolean( $value['hidden'] ) );
 		}
 
 		if ( isset( $value['description'] ) ) {

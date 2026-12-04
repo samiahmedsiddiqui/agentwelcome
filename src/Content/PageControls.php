@@ -18,11 +18,11 @@ final class PageControls {
 	 * Reads the choices of a page.
 	 *
 	 * @param int $post_id Page ID.
-	 * @return array{exclude: bool, description: string} The choices.
+	 * @return array{hidden: bool, description: string} The choices.
 	 */
 	public static function read( int $post_id ): array {
 		return array(
-			'exclude'     => (bool) get_post_meta( $post_id, PostMeta::EXCLUDE, true ),
+			'hidden'      => (bool) get_post_meta( $post_id, PostMeta::EXCLUDE, true ),
 			'description' => (string) get_post_meta( $post_id, PostMeta::DESCRIPTION, true ),
 		);
 	}
@@ -31,11 +31,11 @@ final class PageControls {
 	 * Saves whether a page is hidden.
 	 *
 	 * @param int  $post_id Page ID.
-	 * @param bool $exclude True to hide it.
+	 * @param bool $hidden  True to hide it.
 	 * @return void
 	 */
-	public static function save_exclude( int $post_id, bool $exclude ): void {
-		if ( $exclude ) {
+	public static function save_hidden( int $post_id, bool $hidden ): void {
+		if ( $hidden ) {
 			update_post_meta( $post_id, PostMeta::EXCLUDE, 1 );
 		} else {
 			delete_post_meta( $post_id, PostMeta::EXCLUDE );

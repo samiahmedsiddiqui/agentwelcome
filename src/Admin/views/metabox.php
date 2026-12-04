@@ -35,7 +35,7 @@ if ( ! $vars['with_fields'] ) {
 <hr />
 <p>
 	<label>
-		<input type="checkbox" name="agentwelcome_exclude" value="1" <?php checked( $vars['exclude'] ); ?> />
+		<input type="checkbox" name="agentwelcome_exclude" value="1" <?php checked( $vars['hidden'] ); ?> />
 		<?php esc_html_e( 'Hide this page from AgentWelcome', 'agentwelcome' ); ?>
 	</label>
 </p>
