@@ -12,7 +12,7 @@ Filters and examples for changing what the plugin does from code.
 | `agentwelcome_list_pages` | IDs of the list pages that are marked out of date when a published post changes. Starts as the blog page for a post, the WooCommerce shop page for a product, and the pages named in the List pages setting. Receives the IDs and the `WP_Post` that changed. |
 | `agentwelcome_is_noindex` | Whether a page counts as noindex. Starts as what its robots meta tag and `X-Robots-Tag` header say. Receives the result and the `WP_Post`. |
 | `agentwelcome_excluded_post_types` | Add or remove excluded post types in code. |
-| `agentwelcome_show_meta_box` | Show or hide the editor box. Receives the setting and the post type. |
+| `agentwelcome_show_meta_box` | Show or hide the editor box and the block editor sidebar panel. Receives the setting and the post type. |
 | `agentwelcome_resolve_post` | Map a request path to a post. |
 | `agentwelcome_use_loopback` | Return `false` to skip fetching the page and use the post content. |
 | `agentwelcome_loopback_timeout` | Seconds to wait for the page request (default 15). |
@@ -67,7 +67,7 @@ add_filter( 'agentwelcome_excluded_post_types', function ( $types ) {
 	return array_merge( $types, array( 'product' ) );
 } );
 
-// Hide the editor box for everyone.
+// Hide the editor box and sidebar panel for everyone.
 add_filter( 'agentwelcome_show_meta_box', '__return_false' );
 ```
 

@@ -27,10 +27,15 @@ $state  = $vars['status'];
 		<p><a href="<?php echo esc_url( $vars['verify_url'] ); ?>"><?php esc_html_e( 'Check against the page', 'agentwelcome' ); ?></a></p>
 	<?php endif; ?>
 </div>
+<?php
+if ( ! $vars['with_fields'] ) {
+	return;
+}
+?>
 <hr />
 <p>
 	<label>
-		<input type="checkbox" name="agentwelcome_exclude" value="1" <?php checked( $vars['excluded'] ); ?> />
+		<input type="checkbox" name="agentwelcome_exclude" value="1" <?php checked( $vars['exclude'] ); ?> />
 		<?php esc_html_e( 'Hide this page from AgentWelcome', 'agentwelcome' ); ?>
 	</label>
 </p>

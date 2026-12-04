@@ -101,6 +101,6 @@ $options = $vars['options'];
 			<input type="checkbox" name="<?php echo esc_attr( $name ); ?>[show_meta_box]" value="1" <?php checked( (bool) $options->get( 'show_meta_box', true ) ); ?> />
 			<?php esc_html_e( 'Show the AgentWelcome box on the edit screen', 'agentwelcome' ); ?>
 		</label>
-		<p class="description"><?php esc_html_e( 'The box lets editors hide a page, write its llms.txt description and refresh its Markdown. Hiding the box does not remove anything already saved on a page.', 'agentwelcome' ); ?></p>
+		<p class="description"><?php esc_html_e( 'The box lets editors hide a page, write its llms.txt description and refresh its Markdown. In the block editor, hiding a page and its description are in an AgentWelcome panel of the page sidebar. Turning this off removes the box and the panel, but nothing already saved on a page.', 'agentwelcome' ); ?></p>
 	</div>
 </section>

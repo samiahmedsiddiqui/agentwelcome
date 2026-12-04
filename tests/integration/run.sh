@@ -27,6 +27,8 @@ run "llms REST route" python3 llms_rest_test.py
 run "noindex" python3 noindex_test.py
 run "restricted pages" python3 restricted_test.py
 run "paginated views" python3 paged_test.py
+run "editor controls" python3 editor_test.py
+run "block editor panel script" node editor_panel_test.js
 run "wpml" python3 wpml_test.py
 run "polylang" python3 polylang_test.py
 run "integrations and change notices" python3 integrations_test.py
