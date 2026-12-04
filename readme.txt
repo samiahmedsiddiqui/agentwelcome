@@ -220,6 +220,7 @@ Developed with AI coding tools and maintained by Sami Ahmed Siddiqui. Every chan
 * Fix: Verify & Preview finds a page with a non-Latin slug, such as Arabic or Chinese, when its percent-encoded address is entered.
 * Change: the plugin waits up to 30 seconds, instead of 15, when it loads a page to build its Markdown, and says when a page took too long.
 * Fix: when a page cannot be loaded, the last Markdown read from it is kept instead of being replaced with the post content alone, and a restricted page stays left out.
+* Fix: on `/page/2/` and later of a list page, the Markdown link in the head points to that page instead of the first one, and the blog page now has the link too.
 
 = 1.1.0 =
 * New: the pages of the blog page and other list pages, such as `/blog/page/2/`, are available as Markdown at `/blog/page/2.md`, each stored and refreshed on its own.

@@ -1,5 +1,6 @@
 """Paginated views of a list page (/blog/page/2.md) are served, stored, refreshed and verified one by one."""
 import json
+import re
 import urllib.parse
 from kit import *
 
@@ -18,6 +19,16 @@ def bust():
 
 def md(path):
     return site.get("/%s.md%s" % (path, bust()))
+
+
+def head(path):
+    """The Markdown addresses that the head of a page links to."""
+    return re.findall(r'<link rel="alternate" type="text/markdown" href="([^"]+)"', site.get("/%s/%s" % (path, bust()))[2])
+
+
+def links_to(path, markdown):
+    found = head(path)
+    return len(found) == 1 and found[0].endswith("/%s.md" % markdown)
 
 
 def paged_row(pid, paged):
@@ -83,6 +94,11 @@ try:
     check("it is stored on its own, next to page 1", r is not None and r["state"] == "fresh" and r["source"] == "loopback" and paged_row(blog, 1) is not None, r)
     check("a request for it is a hit the second time", md(BLOG + "/page/2")[1].get("x-agentwelcome-cache") == "HIT")
     check("page 1 is not changed by it", all(t in md(BLOG)[2] for t in first))
+
+    print("--- the link in the head")
+    check("the blog page links to its Markdown", links_to(BLOG, BLOG), head(BLOG))
+    check("its second view links to the Markdown of that view", links_to(BLOG + "/page/2", BLOG + "/page/2"), head(BLOG + "/page/2"))
+    check("a later view of the static homepage, which has no Markdown address, has no link", head("page/2") == [], head("page/2"))
 
     print("--- views that do not exist")
     for label, path in (("beyond the last", "%s/page/%d" % (BLOG, last + 1)), ("far beyond", "%s/page/9999" % BLOG), ("page 1 as a view", BLOG + "/page/1"), ("a page that is not a list", "integ-pg-other/page/2")):
@@ -175,6 +191,9 @@ try:
     check("its links do not carry the argument of the render request", "agentwelcome_render" not in body, body[-400:])
     check("the number of views comes from its links", wpcli("post", "meta", "get", str(custom), "_agentwelcome_page_views").strip() == str(total), total)
     check("the last view is served", md("integ-pg-list/page/%d" % total)[0] == 200)
+    check("the head of a view links to its Markdown", links_to("integ-pg-list/page/2", "integ-pg-list/page/2"), head("integ-pg-list/page/2"))
+    md("integ-pg-other")
+    check("a page that is not a list has no link on /page/2/", head("integ-pg-other/page/2") == [], head("integ-pg-other/page/2"))
     check("a view beyond it is not", md("integ-pg-list/page/%d" % (total + 1))[0] == 404 and paged_row(custom, total + 1) is None)
     check("Verify & Preview finds a view of it", "In sync" in verify("integ-pg-list/page/2"))
     wpcli("post", "update", str(custom), "--post_content=<p>No list now.</p>")

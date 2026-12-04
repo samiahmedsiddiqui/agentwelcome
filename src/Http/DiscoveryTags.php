@@ -41,12 +41,14 @@ final class DiscoveryTags implements Hookable {
 	}
 
 	/**
-	 * Prints the link tag on single pages that are served.
+	 * Prints the link tag on single pages and the blog page, and on their paginated views.
 	 *
 	 * @return void
 	 */
 	public function render(): void {
-		if ( ! is_singular() || ! $this->environment->is_active() ) {
+		$blog_page = is_home() && ! is_front_page();
+
+		if ( ( ! is_singular() && ! $blog_page ) || ! $this->environment->is_active() ) {
 			return;
 		}
 
@@ -56,15 +58,38 @@ final class DiscoveryTags implements Hookable {
 			return;
 		}
 
-		// A page with no stored copy yet keeps the link, as its Markdown address generates it on request.
-		if ( $this->eligibility->hides( $this->store->get( $post->ID, false ) ) ) {
+		// Later views of a static homepage use another query variable, and have no Markdown address.
+		if ( is_front_page() && (int) get_query_var( 'page' ) > 1 ) {
 			return;
 		}
 
-		$url = $this->urls->markdown_url( $post );
+		// The number in /page/2/. A page split with the nextpage tag has one Markdown file, so it keeps the page's own link.
+		$paged = max( 1, (int) get_query_var( 'paged' ) );
+
+		// A page with no stored copy yet keeps the link, as its Markdown address generates it on request.
+		if ( $this->eligibility->hides( $this->store->get( $post->ID, false, $paged ) ) ) {
+			return;
+		}
+
+		if ( $paged > 1 && ! $this->has_view( $post, $paged ) ) {
+			return;
+		}
+
+		$url = $this->urls->markdown_url( $post, $paged );
 
 		if ( null !== $url ) {
 			printf( '<link rel="alternate" type="text/markdown" href="%s" />' . "\n", esc_url( $url ) );
 		}
+	}
+
+	/**
+	 * Whether a paginated view can have a Markdown address. The number of views is not known before the page itself is generated.
+	 *
+	 * @param WP_Post $post  The page.
+	 * @param int     $paged Number of the view, 2 or more.
+	 * @return bool True when the view is within the known number, or the number is not known yet.
+	 */
+	private function has_view( WP_Post $post, int $paged ): bool {
+		return null === $this->store->get( $post->ID, false ) || $paged <= $this->urls->view_count( $post );
 	}
 }
