@@ -14,7 +14,7 @@ Generated Markdown is stored in a `{prefix}agentwelcome_pages` table. Each pagin
 - Switching the theme, updating the active theme or saving the Customizer marks every copy out of date and rebuilds them in the background, and a notice on the AgentWelcome pages says so. Activating, deactivating or updating other plugins only shows a notice that points to Check all pages, because plugin updates are frequent. Dismiss a notice with its link. Nothing is recorded while the plugin is inactive.
 - Responses carry `X-AgentWelcome-Cache: HIT`, `STALE` or `MISS`.
 - Hosts, CDNs and browsers can keep `.md` and `llms.txt` for a few minutes (the plugin allows 5, with `Cache-Control: max-age=300`). If a change does not show yet, add a query string such as `/about.md?t=123`. Query strings are ignored when the page is found.
-- If the page could not be fetched and the post content was used, the copy is retried about 5 minutes later.
+- If the page could not be fetched within 30 seconds or at all, a copy that was read from the rendered page is kept and still served, even if the page has changed since. A page that was left out as restricted stays left out. Otherwise the post content is used. In each case the page is tried again about 5 minutes later.
 
 Refresh by hand from the **Status** column (**Regenerate all**, **Clear cache**), the AgentWelcome box on the edit screen (**Regenerate now**, **Clear**), the **Regenerate Markdown** row action and bulk action in the post lists, or WP-CLI:
 

@@ -17,6 +17,7 @@ use AgentWelcome\Http\Urls;
 use AgentWelcome\Rendering\GeneratedPage;
 use AgentWelcome\Rendering\Generator;
 use AgentWelcome\Rendering\RenderResult;
+use AgentWelcome\Rendering\Restriction;
 use WP_Post;
 
 defined( 'ABSPATH' ) || exit;
@@ -237,7 +238,18 @@ final class PageCache implements Hookable {
 	}
 
 	/**
-	 * Generates the copy of a page. A copy built without the rendered page is kept out of date so it is retried later.
+	 * Whether a rebuild left the previous result in place because the page could not be loaded.
+	 *
+	 * @param Entry $entry The result of a rebuild.
+	 * @return bool True when it did.
+	 */
+	public static function kept_previous( Entry $entry ): bool {
+		return RenderResult::FALLBACK !== $entry->source && Entry::STALE === $entry->state;
+	}
+
+	/**
+	 * Generates the copy of a page. When the page cannot be loaded, the last copy read from the rendered page is kept,
+	 * and a page that visitors could not read stays left out. A copy built from the post content is retried later.
 	 *
 	 * @param WP_Post $post  The page.
 	 * @param int     $paged Number of the paginated view, 1 for the page itself.
@@ -248,6 +260,15 @@ final class PageCache implements Hookable {
 		$fallback = RenderResult::FALLBACK === $page->source;
 
 		$this->remember_views( $post->ID, $page, $paged );
+
+		// A notice means the page was requested and that failed. Without one, loading the page is switched off.
+		if ( $fallback && '' !== $page->notice ) {
+			$previous = $this->previous_copy( $post, $paged );
+
+			if ( null !== $previous ) {
+				return $previous;
+			}
+		}
 
 		// The post content is not a substitute for a paginated view, so the copy stays empty and is retried later.
 		if ( $paged > 1 && $fallback ) {
@@ -284,6 +305,46 @@ final class PageCache implements Hookable {
 			$page->restricted,
 			$paged
 		);
+	}
+
+	/**
+	 * The stored result worth keeping, marked out of date, with another attempt queued. That is a copy read from the
+	 * rendered page, or the finding that visitors cannot read the page.
+	 *
+	 * @param WP_Post $post  The page.
+	 * @param int     $paged Number of the paginated view, 1 for the page itself.
+	 * @return Entry|null The result, or null when there is none to keep.
+	 */
+	private function previous_copy( WP_Post $post, int $paged ): ?Entry {
+		$entry = $this->store->get( $post->ID, true, $paged );
+
+		if ( null === $entry || ( RenderResult::LOOPBACK !== $entry->source && ! $this->still_restricted( $entry, $post ) ) ) {
+			return null;
+		}
+
+		// Queued now, so that requests for the copy do not retry any sooner.
+		$this->schedule( $post->ID, self::FALLBACK_RETRY_DELAY, $paged );
+
+		// The current version stops every request from rebuilding a copy that an older version made.
+		return new Entry( $post->ID, $entry->markdown, $entry->content_hash, $entry->source, AGENTWELCOME_VERSION, $entry->generated_at, Entry::STALE, $entry->noindex, $entry->restricted, $paged );
+	}
+
+	/**
+	 * Whether a stored result leaves the page out as restricted, and the setting and filter still say to.
+	 *
+	 * @param Entry   $entry The stored result.
+	 * @param WP_Post $post  The page.
+	 * @return bool True when the page stays left out.
+	 */
+	private function still_restricted( Entry $entry, WP_Post $post ): bool {
+		$reason = (string) $entry->restricted;
+
+		if ( RenderResult::RESTRICTED !== $entry->source || ! $this->eligibility->hides_restricted( $reason ) ) {
+			return false;
+		}
+
+		/** This filter is documented in src/Rendering/Renderer.php */
+		return (bool) apply_filters( 'agentwelcome_is_restricted', true, $post, Restriction::code( $reason ) );
 	}
 
 	/**
