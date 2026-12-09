@@ -4,3 +4,6 @@
 /.cache/
 .phpunit.result.cache
 /tests/integration/wp-test/
+
+# Dependencies (wp-plugin-tools).
+/node_modules/

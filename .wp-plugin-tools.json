@@ -1,0 +1,52 @@
+{
+	"slug": "agentwelcome",
+	"name": "AgentWelcome – llms.txt & Markdown for AI Agents",
+	"mainFile": "agentwelcome.php",
+	"textDomain": "agentwelcome",
+	"requires": {
+		"wp": "6.0",
+		"php": "8.0"
+	},
+	"build": [],
+	"tests": {
+		"matrix": [
+			{
+				"wp": "6.0",
+				"php": "8.0"
+			},
+			{
+				"wp": "latest",
+				"php": "8.0"
+			},
+			{
+				"wp": "latest",
+				"php": "8.4"
+			}
+		]
+	},
+	"lint": {
+		"phpSyntax": [
+			"8.0",
+			"8.1",
+			"8.2",
+			"8.3",
+			"8.4",
+			"8.5"
+		]
+	},
+	"versionFiles": [
+		{
+			"file": "agentwelcome.php",
+			"pattern": "define\\( 'AGENTWELCOME_VERSION', '([^']+)' \\);"
+		}
+	],
+	"preview": {
+		"landingPage": "/wp-admin/admin.php?page=agentwelcome",
+		"description": "Opens the AgentWelcome settings screen."
+	},
+	"eslint": {
+		"ignores": [
+			"tests/integration/**"
+		]
+	}
+}
