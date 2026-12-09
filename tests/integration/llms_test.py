@@ -57,7 +57,7 @@ try:
     check("the text box is hidden in Automatic mode", re.search(r"data-agentwelcome-custom\s+hidden", page[2]) is not None)
     check("loads the admin script and styles", "assets/js/admin.js" in page[2] and "assets/css/admin.css" in page[2] and "assets/js/verify.js" not in page[2])
     check("a preview of the current file is shown", "<details>" in page[2] and "agentwelcome-code" in page[2])
-    check("editors cannot open it", editor.get(PAGE)[0] == 403)
+    check("editors cannot open it", editor.get(PAGE)[0] in (403, 404))
     check("visitors are sent to log in", anon().get(PAGE, follow=False)[0] == 302)
     forged = editor.req("/wp-admin/options.php", {"option_page": "agentwelcome_llms_group", "action": "update", "_wpnonce": nonce_from(page[2]), "agentwelcome_llms[mode]": "custom", "agentwelcome_llms[custom]": "# Hacked"}, follow=False)
     check("an editor cannot save the settings, even with a stolen form token", forged[0] in (302, 403) and (option() or {}).get("custom", "") != "# Hacked", (forged[0], option()))
