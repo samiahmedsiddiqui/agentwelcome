@@ -13,11 +13,12 @@ use AgentWelcome\Cache\Store;
 use AgentWelcome\Content\Eligibility;
 use AgentWelcome\Contracts\Hookable;
 use AgentWelcome\Environment\Environment;
+use AgentWelcome\Settings\Options;
 use WP_Post;
 
 defined( 'ABSPATH' ) || exit;
 
-/** Adds a link in the page head that points to the Markdown version of the page. */
+/** Adds a link in the page head and a Vary header that point to the Markdown version of the page. */
 final class DiscoveryTags implements Hookable {
 
 	/**
@@ -25,12 +26,14 @@ final class DiscoveryTags implements Hookable {
 	 * @param Urls        $urls        Builds the addresses.
 	 * @param Environment $environment Tells whether the plugin is running on this site.
 	 * @param Store       $store       Stored copies, which hold whether a page is noindex or restricted.
+	 * @param Options     $options     Saved settings.
 	 */
 	public function __construct(
 		private Eligibility $eligibility,
 		private Urls $urls,
 		private Environment $environment,
-		private Store $store
+		private Store $store,
+		private Options $options
 	) {}
 
 	/**
@@ -38,6 +41,20 @@ final class DiscoveryTags implements Hookable {
 	 */
 	public function register(): void {
 		add_action( 'wp_head', array( $this, 'render' ), 2 );
+		add_action( 'send_headers', array( $this, 'send_vary' ) );
+	}
+
+	/**
+	 * Adds Vary: Accept to the HTML of a page that can also be answered as Markdown, so a cache keeps the two apart.
+	 *
+	 * @return void
+	 */
+	public function send_vary(): void {
+		if ( ! $this->options->get( 'markdown_by_accept' ) || headers_sent() || null === $this->negotiable_post() ) {
+			return;
+		}
+
+		header( 'Vary: Accept', false );
 	}
 
 	/**
@@ -46,15 +63,9 @@ final class DiscoveryTags implements Hookable {
 	 * @return void
 	 */
 	public function render(): void {
-		$blog_page = is_home() && ! is_front_page();
+		$post = $this->negotiable_post();
 
-		if ( ( ! is_singular() && ! $blog_page ) || ! $this->environment->is_active() ) {
-			return;
-		}
-
-		$post = get_queried_object();
-
-		if ( ! $post instanceof WP_Post || ! $this->eligibility->is_eligible( $post ) ) {
+		if ( null === $post ) {
 			return;
 		}
 
@@ -80,6 +91,23 @@ final class DiscoveryTags implements Hookable {
 		if ( null !== $url ) {
 			printf( '<link rel="alternate" type="text/markdown" href="%s" />' . "\n", esc_url( $url ) );
 		}
+	}
+
+	/**
+	 * The page of this request when it is a single page or the blog page that the plugin serves.
+	 *
+	 * @return WP_Post|null The page, or null.
+	 */
+	private function negotiable_post(): ?WP_Post {
+		$blog_page = is_home() && ! is_front_page();
+
+		if ( ( ! is_singular() && ! $blog_page ) || ! $this->environment->is_active() ) {
+			return null;
+		}
+
+		$post = get_queried_object();
+
+		return $post instanceof WP_Post && $this->eligibility->is_eligible( $post ) ? $post : null;
 	}
 
 	/**

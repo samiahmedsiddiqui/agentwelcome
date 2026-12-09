@@ -21,6 +21,7 @@ get("/nc-acc-page.md")
 print("--- setting off")
 c, h, body, _ = get("/nc-acc-page/", MD)
 check("off: HTML", c == 200 and "<html" in body.lower() and h.get("content-type", "").startswith("text/html"), (c, h.get("content-type")))
+check("off: no Vary: Accept on the HTML page", "accept" not in h.get("vary", "").lower().replace("accept-encoding", ""), h.get("vary"))
 
 wpcli("option", "update", "agentwelcome_settings", '{"markdown_by_accept":true}', "--format=json")
 
@@ -45,9 +46,16 @@ for name, accept in (
     c, h, body, _ = get("/nc-acc-page/", accept)
     check(name + ": HTML", c == 200 and h.get("content-type", "").startswith("text/html") and "<html" in body.lower(), (c, h.get("content-type")))
 
+print("--- Vary on the HTML page")
+c, h, body, _ = get("/nc-acc-page/", "text/html")
+check("HTML page: Vary: Accept", "<html" in body.lower() and "accept" in h.get("vary", "").lower().replace("accept-encoding", ""), h.get("vary"))
+c, h, body, _ = get("/nc-acc-page/", MD, "HEAD")
+check("Markdown answer: Vary: Accept", "accept" in h.get("vary", "").lower().replace("accept-encoding", ""), h.get("vary"))
+
 print("--- pages that are not served, and other requests")
 c, h, body, _ = get("/nc-acc-hidden/", MD)
 check("excluded page: HTML, not 404", c == 200 and h.get("content-type", "").startswith("text/html"), (c, h.get("content-type")))
+check("excluded page: no Vary: Accept", "accept" not in h.get("vary", "").lower().replace("accept-encoding", ""), h.get("vary"))
 c, h, body, _ = get("/nc-acc-nothing/", MD)
 check("unknown address: the usual WordPress 404", c == 404 and "<html" in body.lower(), c)
 c, h, body, _ = get("/?s=probe", MD)
