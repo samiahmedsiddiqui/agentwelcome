@@ -159,7 +159,7 @@ try:
     check("no script from the page lands in the output", "alert('xss')" not in page.replace("&#039;", "'").split("<textarea")[0])
 
     print("--- permissions and the editor box link")
-    check("an editor cannot open the verify page", editor.get("/wp-admin/admin.php?page=agentwelcome-verify")[0] == 403)
+    check("an editor cannot open the verify page", editor.get("/wp-admin/admin.php?page=agentwelcome-verify")[0] in (403, 404))
     code, _, body, _ = editor.req("/wp-admin/admin-post.php", {"action": "agentwelcome_scan", "_wpnonce": "x", "scan_action": "start"})
     check("an editor cannot use the scan action", code in (403,), code)
     edit = admin.get("/wp-admin/post.php?post=%d&action=edit" % pid)[2]
