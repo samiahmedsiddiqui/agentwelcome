@@ -43,5 +43,10 @@
 	"preview": {
 		"landingPage": "/wp-admin/admin.php?page=agentwelcome",
 		"description": "Opens the AgentWelcome settings screen."
+	},
+	"eslint": {
+		"ignores": [
+			"tests/integration/**"
+		]
 	}
 }
