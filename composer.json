@@ -3,7 +3,14 @@
 	"description": "Serves an llms.txt index and a Markdown version of every page for AI agents. Works with ACF, Gutenberg, Elementor and classic content.",
 	"type": "wordpress-plugin",
 	"license": "GPL-2.0-or-later",
-	"keywords": [ "wordpress", "plugin", "llms-txt", "markdown", "ai", "llm" ],
+	"keywords": [
+		"wordpress",
+		"plugin",
+		"llms-txt",
+		"markdown",
+		"ai",
+		"llm"
+	],
 	"authors": [
 		{
 			"name": "Sami Ahmed Siddiqui"
@@ -21,13 +28,14 @@
 	},
 	"require-dev": {
 		"dealerdirect/phpcodesniffer-composer-installer": "^1.0",
-		"phpcompatibility/phpcompatibility-wp": "^2.1",
-		"phpstan/extension-installer": "^1.4",
-		"phpstan/phpstan": "^2.1",
-		"phpunit/phpunit": "^9.6",
-		"szepeviktor/phpstan-wordpress": "^2.0",
-		"wp-coding-standards/wpcs": "^3.0",
-		"yoast/phpunit-polyfills": "^2.0"
+		"phpcompatibility/phpcompatibility-wp": "2.1.8",
+		"phpstan/extension-installer": "1.4.3",
+		"phpstan/phpstan": "2.4.0",
+		"phpunit/phpunit": "9.6.39",
+		"szepeviktor/phpstan-wordpress": "2.0.4",
+		"wp-coding-standards/wpcs": "3.4.1",
+		"yoast/phpunit-polyfills": "4.0.0",
+		"squizlabs/php_codesniffer": "3.13.6"
 	},
 	"autoload": {
 		"psr-4": {
@@ -48,10 +56,11 @@
 		}
 	},
 	"scripts": {
-		"format": "phpcbf",
-		"lint": "phpcs",
-		"lint:errors": "phpcs -n",
-		"analyse": "phpstan analyse --memory-limit=1G",
-		"test": "phpunit"
+		"format": "@php ./vendor/squizlabs/php_codesniffer/bin/phpcbf --report=summary,source",
+		"lint": "@php ./vendor/squizlabs/php_codesniffer/bin/phpcs",
+		"lint:errors": "@lint -n",
+		"analyse": "@php ./vendor/bin/phpstan analyse --memory-limit=1G",
+		"test": "@php ./vendor/bin/phpunit",
+		"lint:summary": "@php ./vendor/squizlabs/php_codesniffer/bin/phpcs --report=summary"
 	}
 }
