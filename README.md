@@ -1,25 +1,26 @@
-<p align="center"><img src="https://raw.githubusercontent.com/samiahmedsiddiqui/agentwelcome/main/.github/assets/banner.png" alt="AgentWelcome" width="100%"></p>
+![AgentWelcome](https://raw.githubusercontent.com/samiahmedsiddiqui/agentwelcome/main/.github/assets/banner.png)
 
 Serves an llms.txt index and a clean Markdown version of every page, so AI agents can read your content.
 
-[![Version](https://img.shields.io/wordpress/plugin/v/agentwelcome)](https://wordpress.org/plugins/agentwelcome/)
-[![Tests](https://github.com/samiahmedsiddiqui/agentwelcome/actions/workflows/phpunit-tests.yml/badge.svg)](https://github.com/samiahmedsiddiqui/agentwelcome/actions/workflows/phpunit-tests.yml)
-[![Licence](https://img.shields.io/github/license/samiahmedsiddiqui/agentwelcome)](LICENSE)
+[![WordPress.org version](https://img.shields.io/wordpress/plugin/v/agentwelcome)](https://wordpress.org/plugins/agentwelcome/)
+[![CI](https://github.com/samiahmedsiddiqui/agentwelcome/actions/workflows/ci.yml/badge.svg)](https://github.com/samiahmedsiddiqui/agentwelcome/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/samiahmedsiddiqui/agentwelcome)](LICENSE)
 [![Downloads](https://img.shields.io/wordpress/plugin/dt/agentwelcome)](https://wordpress.org/plugins/agentwelcome/)
 
-The Markdown is built from the rendered page, so ACF fields, Gutenberg blocks, Elementor layouts and classic editor content are all included, whatever the theme.
+[WordPress.org](https://wordpress.org/plugins/agentwelcome/) · [Support forum](https://wordpress.org/support/plugin/agentwelcome/)
 
-## Why AgentWelcome
+## How it works
 
-| What you get | How it helps |
-| --- | --- |
-| Markdown built from the finished page | Content from your theme, custom fields and page builders reaches AI agents without extra setup. Content added by JavaScript is not included. |
-| Verify & Preview, and a scan of all pages | You can see what changed or was lost, and find stored pages that differ from the live site. |
-| Content area, element removal and heading rules | The Markdown can follow your page hierarchy and leave out clutter. |
-| Exclusions by post type, page, URL pattern or term | You can roll out in steps, for example pages first and blog posts later. |
-| Noindex and restricted pages left out by default | Content you keep from search engines or visitors stays out. Drafts, private and password-protected content are never exposed. |
-| Production-only by default, with a pause on copied sites | A staging copy does not serve your content to AI agents unless you allow it. |
-| Your own llms.txt, the generated one, or both | You decide how your site is introduced to agents. |
+AgentWelcome builds a Markdown version of each page from its rendered output, so ACF fields, Gutenberg blocks, Elementor layouts and classic editor content are all included, whatever the theme. It serves an `llms.txt` index of your pages and a `.md` version of each one, for example `/about.md`. Drafts, private and password-protected content are never exposed.
+
+More detail is in [How it works](docs/how-it-works.md).
+
+## Quick start
+
+1. Make sure Settings > Permalinks is not set to "Plain".
+2. Activate the plugin.
+3. Open `/llms.txt`, and any page URL with `.md` added, to check the output.
+4. Use **AgentWelcome > Verify & Preview** to compare a page with its stored Markdown.
 
 ## Features
 
@@ -38,30 +39,13 @@ The Markdown is built from the rendered page, so ACF fields, Gutenberg blocks, E
 
 ## Requirements
 
-- PHP 8.0+ with the DOM extension, WordPress 6.0+.
-- **Pretty permalinks.** Plain permalinks (`?p=123`) are not supported. Nothing is served for them and no Markdown is generated for URLs that contain a query string.
+PHP 8.0+ with the DOM extension, and WordPress 6.0+. Pretty permalinks are required: plain permalinks (`?p=123`) are not supported, so nothing is served for them.
 
-## Install
+## Installation
 
-From the [WordPress.org plugin directory](https://wordpress.org/plugins/agentwelcome/): in the admin go to Plugins, Add New, and search for AgentWelcome. Questions and help go to the [support forum](https://wordpress.org/support/plugin/agentwelcome/).
-
-Composer:
-
-```bash
-composer require wpackagist-plugin/agentwelcome
-```
-
-Or copy the plugin folder to `wp-content/plugins/agentwelcome` and activate it.
-
-## Usage
-
-- `/llms.txt` lists your pages for AI agents. `/llms-full.txt` is optional and holds every page in one file.
-- Every page has a Markdown version at its address plus `.md`, for example `/about.md`. The homepage is `/index.md`.
-- Open Verify & Preview in the admin menu to check a page against its stored Markdown.
-
-## Options
-
-Settings are under AgentWelcome in the admin menu: which post types and pages to leave out, the content area, elements to remove or write as headings, the `llms.txt` mode, the environments it runs in, and HTTP Basic credentials. See [Settings and pages](docs/settings.md).
+- **WordPress:** Plugins > Add New, search for "AgentWelcome".
+- **Composer (WPackagist):** `composer require wpackagist-plugin/agentwelcome`
+- **Manually:** copy the plugin folder to `wp-content/plugins/agentwelcome` and activate it.
 
 ## Documentation
 
@@ -70,12 +54,46 @@ Settings are under AgentWelcome in the admin menu: which post types and pages to
 - [Environments](docs/environments.md): where the plugin runs, allowed URLs, and what happens when a site is copied or moved.
 - [Stored Markdown](docs/stored-markdown.md): how the Markdown is stored and refreshed, WP-CLI commands, and uninstall.
 - [Hooks](docs/hooks.md): filters and code examples.
-- [Development](docs/development.md): checks, tests and how the plugin is developed.
+
+## Troubleshooting
+
+- **A page returns 404 as Markdown:** check that it is not excluded in the settings and that permalinks are not "Plain".
+- **The `.md` or `llms.txt` shows old text:** open Verify & Preview and update the stored Markdown, then clear your page, host and CDN caches.
+- **Nothing happens on a staging site:** the plugin runs on production by default. Allow other environments in the settings.
+- **The site asks for a username and password:** add the HTTP Basic credentials in the settings.
+
+More answers in the [FAQ](https://wordpress.org/plugins/agentwelcome/#faq).
 
 ## Development
 
-Developed with AI coding tools and maintained by Sami Ahmed Siddiqui. Every change is reviewed by the author and checked with automated tests, PHPCS, PHPStan and Plugin Check before release. Setup and commands are in [docs/development.md](docs/development.md).
+Requirements: PHP 8.0+ and Composer, Node 22.13+, and Docker for the wp-env tests.
+
+```bash
+composer install
+npm ci
+```
+
+| Command | What it does |
+|---|---|
+| `composer lint` | PHP coding standards (WPCS, PHPCompatibility) |
+| `composer format` | Fix coding standards automatically |
+| `composer analyse` | PHPStan |
+| `composer test` | PHPUnit unit tests |
+| `npm run lint` | Stylelint and ESLint |
+| `npm run build` | Build the assets |
+| `npm run env:start` | Start WordPress in Docker with `@wordpress/env` |
+| `node ../brand-kit/bin/images.mjs .` | Render the WordPress.org icons and banners, the README banner and the GitHub social preview from `design/symbol.svg` and `.brand-kit.json` (see [brand-kit](https://github.com/trunkcode/brand-kit/blob/main/docs/images.md)). |
+
+CI runs through the shared workflows in [wp-plugin-tools](https://github.com/samiahmedsiddiqui/wp-plugin-tools), configured in `.wp-plugin-tools.json`. Publishing a GitHub release deploys to WordPress.org. More in [docs/development.md](docs/development.md).
+
+## Bug reports
+
+Bug reports are welcome in [GitHub issues](https://github.com/samiahmedsiddiqui/agentwelcome/issues). For questions and help, please use the [support forum](https://wordpress.org/support/plugin/agentwelcome/).
+
+## Author
+
+[Sami Ahmed Siddiqui](https://www.linkedin.com/in/sami-ahmed-siddiqui/)
 
 ## License
 
-GPL-2.0-or-later. See [LICENSE](LICENSE).
+GPLv2 or later. See [LICENSE](LICENSE).

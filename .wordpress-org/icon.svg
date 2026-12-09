@@ -1,1 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><rect width="256" height="256" fill="#0F1D38"/><circle cx="236" cy="20" r="120" fill="none" stroke="#00B6D8" stroke-opacity="0.18" stroke-width="6"/><rect x="58" y="88" width="140" height="80" rx="20" fill="none" stroke="#FFFFFF" stroke-width="14"/><path d="M78 146V110L98 134L118 110V146" fill="none" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M166 108V146M150 130L166 148L182 130" fill="none" stroke="#00B6D8" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+	<defs>
+		<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+			<stop offset="0" stop-color="#0F1D38"/>
+			<stop offset="1" stop-color="#214796"/>
+		</linearGradient>
+	</defs>
+	<rect width="256" height="256" fill="url(#bg)"/>
+	<path d="M76 36h66l56 56v108a20 20 0 0 1-20 20H76a20 20 0 0 1-20-20V56a20 20 0 0 1 20-20z" fill="#FFFFFF"/>
+	<path d="M127 112c4 24 11 31 35 38-24 7-31 14-35 38-4-24-11-31-35-38 24-7 31-14 35-38z" fill="#7C3AED" stroke="#7C3AED" stroke-width="8" stroke-linejoin="round"/>
+</svg>
