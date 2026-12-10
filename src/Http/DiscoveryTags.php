@@ -41,7 +41,7 @@ final class DiscoveryTags implements Hookable {
 	 */
 	public function register(): void {
 		add_action( 'wp_head', array( $this, 'render' ), 2 );
-		add_action( 'send_headers', array( $this, 'send_vary' ) );
+		add_action( 'template_redirect', array( $this, 'send_vary' ) );
 	}
 
 	/**
