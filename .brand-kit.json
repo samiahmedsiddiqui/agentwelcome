@@ -1,0 +1,13 @@
+{
+	"name": "AgentWelcome",
+	"platform": "wordpress",
+	"description": "Serves an llms.txt index and a clean Markdown version of every page, so AI agents can read your content.",
+	"tagline": "llms.txt and Markdown for AI agents",
+	"accent": "#7C3AED",
+	"author": {
+		"name": "Sami Ahmed Siddiqui",
+		"url": "https://www.linkedin.com/in/sami-ahmed-siddiqui/"
+	},
+	"homepage": "https://wordpress.org/plugins/agentwelcome/",
+	"topics": [ "ai", "llm", "llms-txt", "markdown", "php", "wordpress", "wordpress-plugin" ]
+}
