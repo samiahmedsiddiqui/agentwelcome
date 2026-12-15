@@ -12,3 +12,4 @@ if ( 'cli' !== PHP_SAPI && file_exists( WP_CONTENT_DIR . '/basic-auth.flag' ) ) 
 	}
 }
 add_filter( 'wp_is_application_passwords_available', '__return_true' );
+add_filter( 'pre_wp_mail', '__return_true' );
