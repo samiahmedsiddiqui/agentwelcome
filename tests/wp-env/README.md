@@ -13,4 +13,4 @@ npx @wordpress/env stop
 
 Use the folder name of your checkout in place of `agentwelcome` if it differs. To test another PHP version, set `WP_ENV_PHP_VERSION` before `start`, for example `WP_ENV_PHP_VERSION=8.4`.
 
-GitHub Actions runs them for every pull request on the lowest and the highest supported PHP version (`.github/workflows/wp-env-tests.yml`). The end-to-end suites that run the whole plugin over HTTP are in `tests/integration`.
+GitHub Actions runs them for every pull request through the shared PHPUnit workflow, on the versions in `tests.matrix` of `.wp-plugin-tools.json`. The end-to-end suites that run the whole plugin over HTTP are in `tests/integration`.
