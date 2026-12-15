@@ -13,7 +13,7 @@ composer install
 | `composer analyse` | Runs PHPStan. |
 | `composer test` | Runs the PHPUnit unit tests (no WordPress needed). |
 
-Every pull request runs these checks plus [Plugin Check](https://github.com/WordPress/plugin-check) and PHPUnit on the supported WordPress and PHP versions. The end-to-end suites in `tests/integration` and `tests/wp-env` are run locally; see the README in each folder. See [CONTRIBUTING.md](../CONTRIBUTING.md) for how to send a change.
+Every pull request runs these checks plus [Plugin Check](https://github.com/WordPress/plugin-check), the unit tests, the wp-env tests in `tests/wp-env` and the end-to-end suites in `tests/integration`. See the README in each folder for how to run them. See [CONTRIBUTING.md](../CONTRIBUTING.md) for how to send a change.
 
 ## Releasing
 

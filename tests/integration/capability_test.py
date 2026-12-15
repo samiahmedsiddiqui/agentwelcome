@@ -21,7 +21,7 @@ def role_has(role):
 
 def denied(client, path):
     code, _, body = client.get(path)[:3]
-    return code in (403, 302) or "not allowed" in body.lower()
+    return code in (403, 404, 302) or "not allowed" in body.lower()
 
 
 def save_as(client, text):

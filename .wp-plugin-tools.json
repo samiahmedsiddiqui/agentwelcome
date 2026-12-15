@@ -22,7 +22,19 @@
 				"wp": "latest",
 				"php": "8.4"
 			}
-		]
+		],
+		"environment": "tests-cli",
+		"phpunitConfig": "tests/wp-env/phpunit.xml.dist",
+		"unit": {
+			"php": [
+				"8.0",
+				"8.4"
+			],
+			"command": "composer test",
+			"extensions": [
+				"dom"
+			]
+		}
 	},
 	"lint": {
 		"phpSyntax": [
